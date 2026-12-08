@@ -1,0 +1,184 @@
+import { useEffect, useRef, useState } from 'react'
+import { Board, flushBoard } from './Board'
+import { CharacterDialog } from './CharacterDialog'
+import { CharacterList } from './CharacterList'
+import { MiroImport } from './MiroImport'
+import { ProfilePanel } from './ProfilePanel'
+import { Settings } from './Settings'
+import { type API, createOnCanvas, jumpTo, linkElements, resolveVariant, suggestName, unlinkVariant, variantOf } from './characters'
+import { getConfig, isConfigured, sync } from './github'
+import { flushCampaign, getCampaign, loadCampaign, newId, put, remove, useCampaign, useDirty } from './store'
+import { live } from './types'
+import { exportZip, importZip } from './zip'
+
+type Modal = null | 'new' | 'fromSelection' | 'settings' | 'miro'
+
+export function App({ invited }: { invited: boolean }) {
+  const c = useCampaign()
+  const dirty = useDirty()
+  const dimensions = live(c.dimensions).sort((a, b) => a.created - b.created)
+  const [activeId, setActiveId] = useState(() => localStorage.getItem('dimension') ?? '')
+  const active = dimensions.find((d) => d.id === activeId) ?? dimensions[0]
+
+  const [api, setApi] = useState<API | null>(null)
+  const [selected, setSelected] = useState<string[]>([])
+  const [modal, setModal] = useState<Modal>(invited || !getConfig().user ? 'settings' : null)
+  const [busy, setBusy] = useState('')
+  const [notice, setNotice] = useState('')
+  const [rev, setRev] = useState(0) // bumped to reload the board from storage
+  const focus = useRef<string | undefined>(undefined)
+  const zipInput = useRef<HTMLInputElement>(null)
+
+  const selectedVariant = api?.getSceneElements().find((e) => selected.includes(e.id) && variantOf(e))
+  const variantId = selectedVariant && variantOf(selectedVariant)
+
+  function open(dimensionId: string, focusVariant?: string) {
+    focus.current = focusVariant
+    localStorage.setItem('dimension', dimensionId)
+    setSelected([])
+    setActiveId(dimensionId)
+  }
+
+  function jump(id: string) {
+    const v = getCampaign().variants[id]
+    if (!v) return
+    if (v.dimensionId === active?.id && api) jumpTo(api, id)
+    else open(v.dimensionId, id)
+  }
+
+  function addDimension() {
+    const name = prompt('Назва нового виміру:')?.trim()
+    if (!name) return
+    const id = newId()
+    put('dimensions', { id, name, created: Date.now() })
+    open(id)
+  }
+
+  /** Run something that rewrites stored files, with the canvas locked so nothing drawn meanwhile is lost. */
+  async function locked(label: string, work: (progress: (m: string) => void) => Promise<string>) {
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    setBusy(label)
+    try {
+      setNotice(await work(setBusy))
+    } catch (e) {
+      setNotice(`Помилка (${label.replace('…', '').toLowerCase()}): ${e instanceof Error ? e.message : e}`)
+    }
+    await loadCampaign()
+    setRev((r) => r + 1)
+    setBusy('')
+  }
+
+  const runSync = () =>
+    locked('Синхронізація…', async (progress) => {
+      const r = await sync(progress)
+      return r.pulled || r.pushed ? `Синхронізовано: отримано ${r.pulled}, надіслано ${r.pushed}.` : 'Усе вже актуальне.'
+    })
+
+  useEffect(() => {
+    if (isConfigured() && !invited) void runSync()
+    const flushAll = () => { void flushBoard(); void flushCampaign() }
+    addEventListener('pagehide', flushAll)
+    return () => removeEventListener('pagehide', flushAll)
+  }, [])
+
+  useEffect(() => {
+    if (!notice) return
+    const t = setTimeout(() => setNotice(''), 8000)
+    return () => clearTimeout(t)
+  }, [notice])
+
+  const closeModal = () => setModal(null)
+
+  return (
+    <div className="app">
+      <header>
+        <nav className="tabs">
+          {dimensions.map((d) => (
+            <button key={d.id} className={d.id === active?.id ? 'tab on' : 'tab'} onClick={() => open(d.id)} title="Двічі клацніть, щоб перейменувати"
+              onDoubleClick={() => { const name = prompt('Нова назва виміру:', d.name)?.trim(); if (name) put('dimensions', { ...d, name }) }}>
+              {d.name}
+            </button>
+          ))}
+          <button className="tab" onClick={addDimension} title="Додати вимір">＋</button>
+        </nav>
+        <span className="notice" role="status">{notice}</span>
+        {isConfigured() ? (
+          <button className="primary" onClick={runSync} title={dirty ? 'Є зміни, які ще не синхронізовано' : 'Усе синхронізовано'}>
+            Синхронізувати{dirty ? ' •' : ''}
+          </button>
+        ) : (
+          <button onClick={() => setModal('settings')}>Налаштувати синхронізацію</button>
+        )}
+        <details className="menu">
+          <summary aria-label="Меню">☰</summary>
+          <div onClick={(e) => (e.currentTarget.parentElement as HTMLDetailsElement).open = false}>
+            <button onClick={() => exportZip()}>Експортувати кампанію (.zip)</button>
+            <button onClick={() => zipInput.current?.click()}>Імпортувати кампанію (.zip)</button>
+            <button disabled={!api} onClick={() => setModal('miro')}>Імпорт із Miro…</button>
+            <button onClick={() => setModal('settings')}>Налаштування / запрошення</button>
+            {active && (
+              <button className="danger" onClick={() => {
+                if (confirm(`Видалити вимір «${active.name}» і його дошку для всіх?`)) { remove('dimensions', active.id); setActiveId('') }
+              }}>Видалити цей вимір</button>
+            )}
+          </div>
+        </details>
+        <input ref={zipInput} type="file" accept=".zip" hidden onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (file) void locked('Імпорт…', async () => `Імпортовано файлів: ${await importZip(file)}.`)
+        }} />
+      </header>
+
+      {active ? (
+        <main>
+          <CharacterList activeDimension={active.id} onJump={jump} />
+          <section className="canvas">
+            <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected}
+              topRight={<button className="primary" onClick={() => setModal('new')}>＋ Персонаж</button>} />
+          </section>
+          {variantId && api ? (
+            <ProfilePanel key={variantId} variantId={variantId} onJump={jump} onUnlink={() => unlinkVariant(api, variantId)} />
+          ) : (
+            <aside className="side right">
+              {selected.length ? (
+                <>
+                  <p>Вибрано елементів: {selected.length}.</p>
+                  <button className="primary" onClick={() => setModal('fromSelection')}>Зробити персонажем</button>
+                  <p className="hint">Порада: виберіть зображення разом із текстом імені.</p>
+                </>
+              ) : (
+                <p className="hint">Виберіть персонажа на дошці, щоб побачити його профіль.</p>
+              )}
+            </aside>
+          )}
+        </main>
+      ) : (
+        <main className="empty">
+          <h1>Мапа світів DnD</h1>
+          <p>Кожен вимір вашого світу має власну дошку. Почніть зі створення першого.</p>
+          <button className="primary" onClick={addDimension}>＋ Створити вимір</button>
+        </main>
+      )}
+
+      {active && api && (modal === 'new' || modal === 'fromSelection') && (
+        <CharacterDialog dimensionName={active.name} fromSelection={modal === 'fromSelection'} onClose={closeModal}
+          initialName={modal === 'fromSelection' ? suggestName(api, selected) : ''}
+          onSubmit={async (name, sameAs, portrait) => {
+            const ids = modal === 'new' ? await createOnCanvas(api, name, portrait) : selected
+            const id = resolveVariant(active.id, name, sameAs)
+            linkElements(api, id, ids)
+            closeModal()
+            jumpTo(api, id)
+          }} />
+      )}
+      {modal === 'settings' && (
+        <Settings invited={invited} onClose={() => { closeModal(); if (invited && isConfigured()) void runSync() }} />
+      )}
+      {modal === 'miro' && active && api && (
+        <MiroImport api={api} dimensionId={active.id} dimensionName={active.name} onClose={closeModal} />
+      )}
+      {busy && <div className="overlay busy" role="alert">{busy}</div>}
+    </div>
+  )
+}
