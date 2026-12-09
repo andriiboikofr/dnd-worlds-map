@@ -10,7 +10,7 @@ export type Dimension = Rec & { name: string; created: number }
 export type Character = Rec & Profile & { name: string }
 /** One dimension's version of a character. `name` overrides the general name when set. */
 export type Variant = Rec & Profile & { characterId: string; dimensionId: string; name?: string }
-/** `targetId` is a Character id (about all dimensions) or a Variant id (about one). */
+/** `targetId` is a Character id (about all dimensions), a Variant id (about one), or `el:<element id>` (an object on a board). */
 export type Comment = Rec & { targetId: string; author: string; text: string; created: number }
 /**
  * Between two Variants (one dimension's versions); old records may hold Character ids.

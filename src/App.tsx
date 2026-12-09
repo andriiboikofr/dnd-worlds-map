@@ -4,6 +4,7 @@ import { CharacterDialog } from './CharacterDialog'
 import { CharacterList } from './CharacterList'
 import { MiroImport } from './MiroImport'
 import { ProfilePanel } from './ProfilePanel'
+import { ObjectComments, selectedObject } from './ObjectComments'
 import { RelationGraph } from './RelationGraph'
 import { type Place, placesOf, rosterElements } from './roster'
 import { StickyTool } from './stickies'
@@ -70,6 +71,16 @@ export function App({ invited }: { invited: boolean }) {
     // nowhere else: open the profile from the card itself
     showElements(api, api.getSceneElements().filter((e) => isRoster(e) && variantOf(e) === variantId))
     setNotice(`«${displayName(getCampaign(), getCampaign().variants[variantId])}» є на дошці лише в розділі персонажів.`)
+  }
+
+  /** A 💬 badge was clicked: select its object, which shows the thread in the right panel. */
+  function openComments(elementId: string) {
+    if (!api) return
+    const el = api.getSceneElements().find((e) => e.id === elementId)
+    const group = el?.groupIds.at(-1)
+    const ids = group ? api.getSceneElements().filter((e) => e.groupIds.includes(group)).map((e) => e.id) : [elementId]
+    api.updateScene({ appState: { selectedElementIds: Object.fromEntries(ids.map((id) => [id, true as const])), selectedGroupIds: group ? { [group]: true } : {} } })
+    setHidden((h) => ({ ...h, right: false }))
   }
 
   function addDimension() {
@@ -191,7 +202,7 @@ export function App({ invited }: { invited: boolean }) {
         <main>
           {!hidden.left && <CharacterList activeDimension={active.id} onJump={jump} />}
           <section className="canvas">
-            <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected} onRoster={goTo}
+            <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected} onRoster={goTo} onPin={openComments}
               topRight={<>
                 <StickyTool api={api} />
                 <button className="primary" onClick={() => setModal('new')}>＋ Персонаж</button>
@@ -217,6 +228,10 @@ export function App({ invited }: { invited: boolean }) {
                   <p>Вибрано елементів: {selected.length}.</p>
                   <button className="primary" onClick={() => setModal('fromSelection')}>Зробити персонажем</button>
                   <p className="hint">Порада: виберіть зображення разом із текстом імені.</p>
+                  {api && (() => {
+                    const obj = selectedObject(api, selected)
+                    return obj ? <ObjectComments key={obj} elementId={obj} /> : <p className="hint">Щоб прокоментувати, виберіть один об'єкт.</p>
+                  })()}
                 </>
               ) : (
                 <p className="hint">Виберіть персонажа на дошці, щоб побачити його профіль.</p>

@@ -5,6 +5,7 @@ import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { type API, applyNames, assetFile, isPulling, isRoster, pullNames, showElements, variantOf } from './characters'
 import { parseBoard, serializeBoard } from './merge'
+import { CommentPins } from './ObjectComments'
 import { syncRoster } from './roster'
 import { fitStickies } from './stickies'
 import { assetKnown, fileIdFor, getCampaign, onCampaignChange, readFile, saveAsset, writeFile } from './store'
@@ -22,11 +23,13 @@ type Props = {
   onSelect: (elementIds: string[]) => void
   /** Go to a character: a card in the board's character spot was clicked, or the board opened for one (`focus`). */
   onRoster: (variantId: string) => void
+  /** The 💬 badge of a commented object was clicked. */
+  onPin: (elementId: string) => void
   topRight: ReactNode
 }
 
 /** One dimension's canvas. Mounted fresh (via `key`) for every dimension and after every Sync. */
-export function Board({ dimensionId, focus, onApi, onSelect, onRoster, topRight }: Props) {
+export function Board({ dimensionId, focus, onApi, onSelect, onRoster, onPin, topRight }: Props) {
   const api = useRef<API | null>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const s = useRef({
@@ -34,6 +37,8 @@ export function Board({ dimensionId, focus, onApi, onSelect, onRoster, topRight 
     latest: null as null | { elements: readonly OrderedExcalidrawElement[]; appState: AppState; files: BinaryFiles },
   }).current
   const path = `boards/${dimensionId}.json`
+  // tells the comment badges to follow the view; only they redraw, not the whole board
+  const moved = useRef(new EventTarget()).current
   const onRosterRef = useRef(onRoster)
   onRosterRef.current = onRoster
   // The properties panel (colours, fonts…) can be tucked away to leave the whole canvas for writing or drawing.
@@ -156,6 +161,7 @@ export function Board({ dimensionId, focus, onApi, onSelect, onRoster, topRight 
       onChange={(elements, appState, files) => {
         if (!s.loaded) return
         s.latest = { elements, appState, files }
+        moved.dispatchEvent(new Event('change'))
         // Keep the background grid glued to the scene: same offset and scale as the canvas.
         const zoom = appState.zoom.value
         const view = `${appState.scrollX},${appState.scrollY},${zoom}`
@@ -202,6 +208,7 @@ export function Board({ dimensionId, focus, onApi, onSelect, onRoster, topRight 
         s.timer ||= window.setTimeout(save, 400)
       }}
     />
+    <CommentPins getApi={() => api.current} moved={moved} onPin={onPin} />
     </div>
   )
 }
