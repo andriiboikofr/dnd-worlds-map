@@ -12,7 +12,7 @@ export type Character = Rec & Profile & { name: string }
 export type Variant = Rec & Profile & { characterId: string; dimensionId: string; name?: string }
 /** `targetId` is a Character id (about all dimensions) or a Variant id (about one). */
 export type Comment = Rec & { targetId: string; author: string; text: string; created: number }
-/** Between two general characters. */
+/** Between two Variants (one dimension's versions). Old records may hold Character ids. */
 export type Relationship = Rec & { fromId: string; toId: string; label: string }
 
 export type Campaign = {

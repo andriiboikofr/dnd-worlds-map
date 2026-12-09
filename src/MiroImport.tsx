@@ -2,7 +2,8 @@ import { CaptureUpdateAction, convertToExcalidrawElements } from '@excalidraw/ex
 import { useState } from 'react'
 import { type API, assetFile, linkElements, resolveVariant } from './characters'
 import { sniffMime } from './merge'
-import { type Candidate, bindLoose, convertMiro } from './miro'
+import { type Candidate, type MiroConnector, type MiroItem, bindLoose, convertMiro } from './miro'
+import consoleCode from './miro-console.js?raw'
 import { fileIdFor, saveAsset } from './store'
 
 // What was imported, in words (keys come from convertMiro's report; unknown Miro types are shown as-is).
@@ -13,34 +14,60 @@ const LABELS: Record<string, string> = {
 }
 
 type Found = Candidate & { on: boolean; elementIds: string[] }
+/** A Miro board as read from either source; pictures by Miro item id. */
+type Dump = { items: MiroItem[]; connectors: MiroConnector[]; images: Map<string, Blob> }
+
+/** The single file downloaded by the console code (src/miro-console.js). */
+async function fromFile(file: File): Promise<Dump> {
+  const d = JSON.parse(await file.text())
+  if (!Array.isArray(d?.items)) throw new Error('Це не файл експорту з Miro.')
+  const images = new Map<string, Blob>()
+  for (const [id, url] of Object.entries(d.images ?? {})) {
+    // Only pictures embedded in the file itself: never fetch an address a file tells us to.
+    if (typeof url === 'string' && url.startsWith('data:image/')) images.set(id, await (await fetch(url)).blob())
+  }
+  return { items: d.items, connectors: Array.isArray(d.connectors) ? d.connectors : [], images }
+}
+
+/** The folder written by scripts/miro-export.mjs. */
+async function fromFolder(list: FileList): Promise<Dump> {
+  const files = [...list]
+  const read = async (name: string) => {
+    const f = files.find((x) => x.name === name)
+    if (!f) throw new Error(`У цій теці немає ${name}. Виберіть теку, яку вивів скрипт експорту.`)
+    return JSON.parse(await f.text())
+  }
+  const pictures = files.filter((f) => f.webkitRelativePath.includes('/images/'))
+  return {
+    items: await read('items.json'),
+    connectors: await read('connectors.json'),
+    images: new Map(pictures.map((f) => [f.name.replace(/\.[^.]+$/, ''), f])),
+  }
+}
 type Props = { api: API; dimensionId: string; dimensionName: string; onClose: () => void }
 
-/** Reads a folder written by scripts/miro-export.mjs, adds it to the open board, then offers to create the characters it spotted. */
+/** Takes a Miro board (console-code file, or script folder), adds it to the open board, then offers to create the characters it spotted. */
 export function MiroImport({ api, dimensionId, dimensionName, onClose }: Props) {
   const [status, setStatus] = useState('')
   const [report, setReport] = useState<Record<string, number>>()
   const [found, setFound] = useState<Found[]>([])
 
-  async function run(list: FileList) {
-    const files = [...list]
-    const read = async (name: string) => {
-      const f = files.find((x) => x.name === name)
-      if (!f) throw new Error(`У цій теці немає ${name}. Виберіть теку, яку вивів скрипт експорту.`)
-      return JSON.parse(await f.text())
-    }
-    const items = await read('items.json')
-    const connectors = await read('connectors.json')
+  const [copied, setCopied] = useState(false)
+
+  async function run(load: Promise<Dump>) {
+    setStatus('Читання файлів…')
+    const { items, connectors, images } = await load
 
     const fileIds: Record<string, string> = {}
-    const images = files.filter((f) => f.webkitRelativePath.includes('/images/'))
     const binaries = []
-    for (const [n, f] of images.entries()) {
-      setStatus(`Читання зображень ${n + 1}/${images.length}…`)
-      const bytes = new Uint8Array(await f.arrayBuffer())
+    let n = 0
+    for (const [itemId, raw] of images) {
+      setStatus(`Читання зображень ${++n}/${images.size}…`)
+      const bytes = new Uint8Array(await raw.arrayBuffer())
       const blob = new Blob([bytes], { type: sniffMime(bytes) })
       const id = await fileIdFor(blob)
       await saveAsset(id, blob)
-      fileIds[f.name.replace(/\.[^.]+$/, '')] = id
+      fileIds[itemId] = id
       binaries.push((await assetFile(id, blob))!)
     }
 
@@ -69,9 +96,30 @@ export function MiroImport({ api, dimensionId, dimensionName, onClose }: Props) 
         <h2>Імпорт із Miro у вимір «{dimensionName}»</h2>
         {!report ? (
           <>
-            <p>Виберіть теку, створену скриптом <code>scripts/miro-export.mjs</code> (у ній є <code>items.json</code>).</p>
-            <input type="file" multiple {...{ webkitdirectory: '' }} disabled={!!status}
-              onChange={(e) => e.target.files?.length && run(e.target.files).catch((err) => setStatus(`Помилка імпорту: ${err.message}`))} />
+            <ol className="steps">
+              <li>
+                <button type="button" onClick={async () => { await navigator.clipboard.writeText(consoleCode); setCopied(true) }}>
+                  {copied ? 'Скопійовано ✓' : 'Скопіювати код'}
+                </button>
+              </li>
+              <li>
+                Відкрийте свою дошку в Miro (у Chrome або Edge) і відкрийте консоль: <b>F12</b> → вкладка <b>Console</b>{' '}
+                (на Mac: <b>Cmd + Option + J</b>). Вставте код і натисніть Enter.
+                <span className="hint"> Якщо браузер не дає вставити, наберіть <code>allow pasting</code>, натисніть Enter і вставте ще раз.</span>
+              </li>
+              <li>
+                Коли завантажиться файл <code>miro-….json</code>, виберіть його тут:
+                <input type="file" accept=".json,application/json" disabled={!!status}
+                  onChange={(e) => e.target.files?.[0] && run(fromFile(e.target.files[0])).catch((err) => setStatus(`Помилка імпорту: ${err.message}`))} />
+              </li>
+            </ol>
+            <p className="hint">Код лише читає дошку й зберігає файл на вашому комп'ютері. У Miro нічого не змінюється.</p>
+            <details>
+              <summary>Інший спосіб: тека від скрипта (потрібен токен Miro)</summary>
+              <p>Виберіть теку, створену скриптом <code>scripts/miro-export.mjs</code> (у ній є <code>items.json</code>).</p>
+              <input type="file" multiple {...{ webkitdirectory: '' }} disabled={!!status}
+                onChange={(e) => e.target.files?.length && run(fromFolder(e.target.files)).catch((err) => setStatus(`Помилка імпорту: ${err.message}`))} />
+            </details>
             <p className="hint">{status}</p>
           </>
         ) : (

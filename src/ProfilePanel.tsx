@@ -18,8 +18,15 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
   const dim = c.dimensions[v.dimensionId]?.name ?? '?'
   const others = live(c.variants).filter((o) => o.characterId === ch.id && o.id !== v.id && !c.dimensions[o.dimensionId]?.deleted)
   const comments = live(c.comments).filter((k) => k.targetId === ch.id || k.targetId === v.id).sort((a, b) => a.created - b.created)
-  const relations = live(c.relationships).filter((r) => r.fromId === ch.id || r.toId === ch.id)
-  const everyoneElse = live(c.characters).filter((o) => o.id !== ch.id).sort((a, b) => a.name.localeCompare(b.name))
+  // Relationships join two versions. Ones made before that joined general characters: still listed, marked, so they can be redone.
+  const mine = (id: string) => id === v.id || id === ch.id
+  const who = (id: string) => {
+    const o = c.variants[id]
+    if (o) return o.deleted ? undefined : `${displayName(c, o)} (${c.dimensions[o.dimensionId]?.name ?? '?'})`
+    return c.characters[id] && `${c.characters[id].name} (усі виміри)`
+  }
+  const relations = live(c.relationships).filter((r) => (mine(r.fromId) ? who(r.toId) : mine(r.toId) && who(r.fromId)))
+  const dims = live(c.dimensions).sort((a, b) => +(b.id === v.dimensionId) - +(a.id === v.dimensionId) || a.created - b.created)
 
   return (
     <aside className="side right">
@@ -33,6 +40,34 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
 
       <h3>У вимірі «{dim}»</h3>
       <ProfileFields p={v} onChange={(patch) => put('variants', { ...v, ...patch })} />
+
+      <h3>Зв'язки у вимірі «{dim}»</h3>
+      {relations.map((r) => (
+        <div className="row" key={r.id}>
+          <span className="grow">{mine(r.fromId) ? `${r.label} → ${who(r.toId)}` : `${who(r.fromId)} → ${r.label}`}</span>
+          <button className="link" title="Прибрати" onClick={() => remove('relationships', r.id)}>✕</button>
+        </div>
+      ))}
+      <form className="row" onSubmit={(e) => {
+        e.preventDefault()
+        if (!rel.label.trim() || !rel.toId) return
+        put('relationships', { id: newId(), fromId: v.id, toId: rel.toId, label: rel.label.trim() })
+        setRel({ label: '', toId: '' })
+      }}>
+        <input className="grow" placeholder="напр. брат" value={rel.label} onChange={(e) => setRel({ ...rel, label: e.target.value })} />
+        <select value={rel.toId} onChange={(e) => setRel({ ...rel, toId: e.target.value })} aria-label="Інший персонаж">
+          <option value="">хто…</option>
+          {dims.map((d) => {
+            const opts = live(c.variants).filter((o) => o.dimensionId === d.id && o.id !== v.id).sort((x, y) => displayName(c, x).localeCompare(displayName(c, y)))
+            return opts.length > 0 && (
+              <optgroup key={d.id} label={d.name}>
+                {opts.map((o) => <option key={o.id} value={o.id}>{displayName(c, o)}</option>)}
+              </optgroup>
+            )
+          })}
+        </select>
+        <button>Додати</button>
+      </form>
 
       <h3>У всіх вимірах</h3>
       <label>
@@ -50,30 +85,6 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
         ))}
         {!others.length && <span className="hint">Поки що лише в цьому вимірі.</span>}
       </div>
-
-      <h3>Зв'язки</h3>
-      {relations.map((r) => {
-        const other = c.characters[r.fromId === ch.id ? r.toId : r.fromId]
-        return (
-          <div className="row" key={r.id}>
-            <span className="grow">{r.fromId === ch.id ? `${r.label} → ${other?.name}` : `${other?.name} → ${r.label}`}</span>
-            <button className="link" title="Прибрати" onClick={() => remove('relationships', r.id)}>✕</button>
-          </div>
-        )
-      })}
-      <form className="row" onSubmit={(e) => {
-        e.preventDefault()
-        if (!rel.label.trim() || !rel.toId) return
-        put('relationships', { id: newId(), fromId: ch.id, toId: rel.toId, label: rel.label.trim() })
-        setRel({ label: '', toId: '' })
-      }}>
-        <input className="grow" placeholder="напр. брат" value={rel.label} onChange={(e) => setRel({ ...rel, label: e.target.value })} />
-        <select value={rel.toId} onChange={(e) => setRel({ ...rel, toId: e.target.value })} aria-label="Інший персонаж">
-          <option value="">хто…</option>
-          {everyoneElse.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-        </select>
-        <button>Додати</button>
-      </form>
 
       <h3>Коментарі</h3>
       {comments.map((k) => (

@@ -60,11 +60,12 @@ export function convertMiro(items: MiroItem[], connectors: MiroConnector[], file
     const h = i.geometry?.height ?? (i.type === 'text' ? plain(i.data?.content).split('\n').length * fontSize * 1.25 : w)
     // Miro gives the centre of an item; inside a frame it is measured from the frame's top-left corner.
     let cx = i.position?.x ?? 0, cy = i.position?.y ?? 0
-    const parent = i.position?.relativeTo === 'parent_top_left' && i.parent ? byId.get(i.parent.id) : undefined
+    const rel = i.position?.relativeTo
+    const parent = rel?.startsWith('parent_') && i.parent ? byId.get(i.parent.id) : undefined
     if (parent) {
       const p = box(parent)
-      cx += p.x
-      cy += p.y
+      cx += rel === 'parent_center' ? p.cx : p.x
+      cy += rel === 'parent_center' ? p.cy : p.y
     }
     const b = { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy }
     boxes.set(i.id, b)
