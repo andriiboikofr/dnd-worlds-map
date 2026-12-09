@@ -370,7 +370,7 @@
    "description": "",
    "tags": [],
    "fields": [],
-   "updated": 1796779696865,
+   "updated": 1796841453110,
    "portrait": "a0077211ae4589c7f686eb5a4cb2c4a5aebb1146"
   },
   "7e8e89f9-4124-46d0-8eef-81dfb11c5f84": {
@@ -480,7 +480,8 @@
    "description": "",
    "tags": [],
    "fields": [],
-   "updated": 1796777055409
+   "updated": 1796841453110,
+   "deleted": true
   },
   "b383a1b2-27ca-4391-9501-59de397c158a": {
    "id": "b383a1b2-27ca-4391-9501-59de397c158a",
@@ -885,13 +886,13 @@
   },
   "40e2a370-957f-4194-b2fc-4ec085791319": {
    "id": "40e2a370-957f-4194-b2fc-4ec085791319",
-   "characterId": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "characterId": "7db622ee-18e3-4c97-b1f8-6e9045878d88",
    "dimensionId": "feb45e8b-4daa-4268-b8be-dd80f4a7f6fe",
    "description": "",
    "tags": [],
    "fields": [],
    "name": "Капітоліна",
-   "updated": 1796832697528,
+   "updated": 1796841453110,
    "deleted": true
   },
   "477bfa99-fed0-4e1a-ab44-f0049310c03c": {
@@ -946,13 +947,13 @@
   },
   "520fc111-49ea-41ae-b4ed-fde8f78cfeb9": {
    "id": "520fc111-49ea-41ae-b4ed-fde8f78cfeb9",
-   "characterId": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "characterId": "7db622ee-18e3-4c97-b1f8-6e9045878d88",
    "dimensionId": "5acec70d-2137-468a-b230-2769257121ed",
    "description": "",
    "tags": [],
    "fields": [],
    "name": "Кассандра",
-   "updated": 1796777055409
+   "updated": 1796841453110
   },
   "5267a1a2-f5b0-47b1-9de8-21c3741a623a": {
    "id": "5267a1a2-f5b0-47b1-9de8-21c3741a623a",
@@ -4570,9 +4571,9 @@
   "88610e40-3f83-4081-b2a8-53465427e923": {
    "id": "88610e40-3f83-4081-b2a8-53465427e923",
    "fromId": "7e8e89f9-4124-46d0-8eef-81dfb11c5f84",
-   "toId": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "toId": "7db622ee-18e3-4c97-b1f8-6e9045878d88",
    "label": "коханка",
-   "updated": 1796778630090,
+   "updated": 1796841453110,
    "deleted": true
   },
   "8ce0d30e-1596-43cf-bdd4-7452a204b84a": {
@@ -4642,9 +4643,9 @@
   "ca6fa448-ad3a-4f3a-b8c8-1448e4782eee": {
    "id": "ca6fa448-ad3a-4f3a-b8c8-1448e4782eee",
    "fromId": "7e8e89f9-4124-46d0-8eef-81dfb11c5f84",
-   "toId": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "toId": "7db622ee-18e3-4c97-b1f8-6e9045878d88",
    "label": "коханка",
-   "updated": 1796777088703,
+   "updated": 1796841453110,
    "deleted": true
   },
   "ceec804e-5e3d-4ee9-bd52-9fbe787dbce6": {
