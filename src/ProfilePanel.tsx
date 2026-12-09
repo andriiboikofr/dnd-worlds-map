@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getConfig } from './github'
-import { fileIdFor, loadAsset, newId, put, remove, saveAsset, useCampaign } from './store'
+import { fileIdFor, newId, put, remove, saveAsset, useAssetUrl, useCampaign } from './store'
 import { type Character, type Profile, type Variant, displayName, live } from './types'
 
 type Props = { variantId: string; onJump: (variantId: string) => void; onUnlink: () => void }
@@ -148,13 +148,7 @@ function TagsInput({ tags, onChange }: { tags: string[]; onChange: (tags: string
 }
 
 function Portrait({ id, onPick }: { id?: string; onPick: (id: string) => void }) {
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    let made: string | undefined
-    setUrl(undefined)
-    if (id) void loadAsset(id).then((blob) => blob && setUrl((made = URL.createObjectURL(blob))))
-    return () => { if (made) URL.revokeObjectURL(made) }
-  }, [id])
+  const url = useAssetUrl(id)
   return (
     <label className="portrait" title="Змінити портрет">
       {url ? <img src={url} alt="Портрет" /> : <span>＋</span>}

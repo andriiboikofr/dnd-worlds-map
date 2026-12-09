@@ -11,6 +11,7 @@ const LABELS: Record<string, string> = {
   frame: 'рамка', sticky_note: 'стікер', text: 'текст', image: 'зображення', shape: 'фігура', card: 'картка',
   app_card: 'картка застосунку', connector: "з'єднання", placeholder: 'заглушка',
   loose_connector: "з'єднання з вільним кінцем (пропущено)",
+  curve: 'малюнок від руки (пропущено)', unsupported: 'документ Miro (лише заглушка)',
 }
 
 type Found = Candidate & { on: boolean; elementIds: string[] }
@@ -73,6 +74,9 @@ export function MiroImport({ api, dimensionId, dimensionName, onClose }: Props) 
 
     setStatus('Розміщення елементів на дошці…')
     const { skeletons, links, report, candidates } = convertMiro(items, connectors, fileIds)
+    // Text is measured while it is placed, and the font comes in pieces per alphabet: without the
+    // board's own letters (Cyrillic, say) loaded first, labels are measured too narrow and get cut off.
+    await document.fonts.load('20px Nunito', [...new Set(JSON.stringify(skeletons))].join('')).catch(() => {})
     const elements = bindLoose(convertToExcalidrawElements(skeletons), links)
     api.addFiles(binaries)
     api.updateScene({ elements: [...api.getSceneElementsIncludingDeleted(), ...elements], captureUpdate: CaptureUpdateAction.IMMEDIATELY })

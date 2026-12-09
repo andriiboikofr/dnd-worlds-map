@@ -17,6 +17,22 @@ const connectors = [
 
 test('plain strips Miro HTML', () => {
   expect(plain('<p>a<br>b</p><p>c &lt;3</p>')).toBe('a\nb\nc <3')
+  // the entities Miro's own export uses for quotes, plus signs and emoji
+  expect(plain('&#34;a&#34; &#43;5 it&#39;s &#x1f49b;')).toBe('"a" +5 it\'s 💛')
+})
+
+test('convertMiro: what Miro cannot hand over, and sticky text that fits', () => {
+  const big = { position: { x: 0, y: 0 }, geometry: { width: 200, height: 200 } }
+  const { skeletons, report } = convertMiro([
+    { id: 'pen', type: 'curve', ...big },
+    { id: 'doc', type: 'unsupported', ...big },
+    { id: 'short', type: 'sticky_note', data: { content: 'Hi' }, ...big },
+    { id: 'long', type: 'sticky_note', data: { content: 'word '.repeat(45) }, ...big },
+  ], [], {}) as { skeletons: Record<string, any>[]; report: Record<string, number> }
+  expect(skeletons.map((s) => s.id)).toEqual(['miro-doc', 'miro-short', 'miro-long']) // the pen drawing is left out...
+  expect(report).toMatchObject({ curve: 1, unsupported: 1, placeholder: 1 }) // ...but counted
+  expect(skeletons[1].label.fontSize).toBe(29) // short text: big, capped by the note's width
+  expect(skeletons[2].label.fontSize).toBeLessThan(13) // long text: shrunk to fit
 })
 
 test('convertMiro: positions, types, connectors, character candidates', () => {

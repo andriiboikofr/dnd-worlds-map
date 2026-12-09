@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { parseCampaign, serializeCampaign, sha1Hex } from './merge'
 import { type Campaign, type Rec, emptyCampaign } from './types'
 
@@ -99,6 +99,17 @@ export async function loadAsset(id: string): Promise<Blob | undefined> {
   const blob = await readFile(`assets/${id}`)
   if (blob instanceof Blob) knownAssets.add(id)
   return blob instanceof Blob ? blob : undefined
+}
+/** An address for showing a stored image; undefined while it loads or when there is none. */
+export function useAssetUrl(id?: string) {
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    let made: string | undefined
+    setUrl(undefined)
+    if (id) void loadAsset(id).then((blob) => blob && setUrl((made = URL.createObjectURL(blob))))
+    return () => { if (made) URL.revokeObjectURL(made) }
+  }, [id])
+  return url
 }
 export const assetKnown = (id: string) => knownAssets.has(id)
 

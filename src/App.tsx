@@ -4,6 +4,7 @@ import { CharacterDialog } from './CharacterDialog'
 import { CharacterList } from './CharacterList'
 import { MiroImport } from './MiroImport'
 import { ProfilePanel } from './ProfilePanel'
+import { RelationGraph } from './RelationGraph'
 import { Settings } from './Settings'
 import { type API, createOnCanvas, jumpTo, linkElements, resolveVariant, suggestName, unlinkVariant, variantOf } from './characters'
 import { getConfig, isConfigured, sync } from './github'
@@ -11,7 +12,7 @@ import { flushCampaign, getCampaign, loadCampaign, newId, put, remove, useCampai
 import { live } from './types'
 import { exportZip, importZip } from './zip'
 
-type Modal = null | 'new' | 'fromSelection' | 'settings' | 'miro'
+type Modal = null | 'new' | 'fromSelection' | 'settings' | 'miro' | 'graph'
 
 export function App({ invited }: { invited: boolean }) {
   const c = useCampaign()
@@ -148,7 +149,10 @@ export function App({ invited }: { invited: boolean }) {
           {!hidden.left && <CharacterList activeDimension={active.id} onJump={jump} />}
           <section className="canvas">
             <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected}
-              topRight={<button className="primary" onClick={() => setModal('new')}>＋ Персонаж</button>} />
+              topRight={<>
+                <button onClick={() => setModal('graph')} title="Показати лише персонажів цього виміру та зв'язки між ними">Схема зв'язків</button>
+                <button className="primary" onClick={() => setModal('new')}>＋ Персонаж</button>
+              </>} />
             <button className="handle left" aria-expanded={!hidden.left} onClick={() => toggle('left')}
               title={hidden.left ? 'Показати список персонажів' : 'Сховати список персонажів'}
               aria-label={hidden.left ? 'Показати список персонажів' : 'Сховати список персонажів'}>
@@ -202,6 +206,7 @@ export function App({ invited }: { invited: boolean }) {
       {modal === 'miro' && active && api && (
         <MiroImport api={api} dimensionId={active.id} dimensionName={active.name} onClose={closeModal} />
       )}
+      {modal === 'graph' && active && <RelationGraph dimensionId={active.id} onClose={closeModal} onPick={(id) => { closeModal(); jump(id) }} />}
       {busy && <div className="overlay busy" role="alert">{busy}</div>}
     </div>
   )

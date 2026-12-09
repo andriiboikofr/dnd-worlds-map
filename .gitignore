@@ -3,3 +3,4 @@ dist
 public/fonts
 miro-export
 .DS_Store
+*.zip

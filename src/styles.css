@@ -76,6 +76,18 @@ p { margin: 4px 0; }
 .overlay.busy { color: #fff; font-size: 18px; cursor: wait; }
 .modal { display: flex; flex-direction: column; gap: 8px; width: min(420px, 92vw); max-height: 90vh; overflow-y: auto; padding: 16px; background: #fff; border-radius: 10px; box-shadow: 0 10px 40px #0004; }
 .modal.wide { width: min(560px, 92vw); }
+.modal.graph { width: min(1200px, 96vw); }
+.groups { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 24px; }
+.groups svg { flex: none; max-width: 100%; height: auto; font-size: 13px; text-anchor: middle; }
+.edge path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.edge text { fill: var(--accent); font-weight: 600; paint-order: stroke; stroke: var(--card, #fff); stroke-width: 5px; stroke-linejoin: round; }
+.person { cursor: pointer; }
+.person circle { fill: #e9ecef; stroke: var(--line); stroke-width: 2; }
+.person:is(:hover, :focus-visible) circle { stroke: var(--accent); stroke-width: 4; }
+.person:focus { outline: none; }
+.person text { fill: currentColor; paint-order: stroke; stroke: var(--card, #fff); stroke-width: 4px; stroke-linejoin: round; }
+.person .initial { font-size: 24px; fill: var(--muted); stroke: none; }
+.person .where { font-size: 11px; fill: var(--muted); }
 details > summary { cursor: pointer; }
 .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
 .steps input[type=file] { display: block; margin-top: 4px; }

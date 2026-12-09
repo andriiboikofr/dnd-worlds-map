@@ -40,9 +40,14 @@ export const plain = (html: unknown): string =>
   String(html ?? '')
     .replace(/<br\s*\/?>|<\/p>|<\/li>|<\/h\d>/gi, '\n')
     .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/&#(x?)([0-9a-f]+);/gi, (_, hex, n) => String.fromCodePoint(parseInt(n, hex ? 16 : 10)))
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
+
+/** Miro shrinks a sticky's text until it fits; pick the size that roughly fills the note the same way. */
+const stickyFont = (text: string, b: Box) =>
+  Math.max(4, Math.min(Math.round(b.w / 7), Math.floor(Math.sqrt((b.w * b.h * 0.6) / (0.7 * Math.max(text.length, 1))))))
 
 const isNameLike = (text: string) => !!text && text.length <= 60 && !text.includes('\n')
 
@@ -123,7 +128,7 @@ export function convertMiro(items: MiroItem[], connectors: MiroConnector[], file
         skeletons.push({
           ...base, type: 'rectangle', strokeColor: 'transparent', fillStyle: 'solid',
           backgroundColor: STICKY[s.fillColor] ?? STICKY.light_yellow,
-          ...label(text, Math.max(12, Math.round(b.w / 12))),
+          ...label(text, stickyFont(text, b)),
         } as Skeleton)
         break
       case 'shape': {
@@ -145,6 +150,13 @@ export function convertMiro(items: MiroItem[], connectors: MiroConnector[], file
           ...base, type: 'rectangle', backgroundColor: '#ffffff', fillStyle: 'solid', strokeColor: s.cardTheme ?? s.fillColor ?? '#2d9bf0',
           ...label([plain(i.data?.title), plain(i.data?.description)].filter(Boolean).join('\n'), 14, { textAlign: 'left', verticalAlign: 'top' }),
         } as Skeleton)
+        break
+      case 'curve':
+        // A pen drawing: Miro gives its box but not its line, so there is nothing to draw. Counted in the report.
+        break
+      case 'unsupported':
+        // Miro's own name for what its SDK cannot read at all, such as a document placed on the board.
+        placeholder('[документ або інший елемент Miro, який не експортується]')
         break
       default:
         // Nothing vanishes silently: unsupported items become a labelled box.
