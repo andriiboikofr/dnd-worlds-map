@@ -59685,6 +59685,36 @@
    "originalText": "правильно, нахуя уходить, якщо можна місто підмяти під себе",
    "autoResize": true,
    "lineHeight": 1.35
+  },
+  {
+   "id": "lVhYRUBgbYVsF54WlJ_jd",
+   "type": "rectangle",
+   "x": 10099.063339316233,
+   "y": 1810.3087461733085,
+   "width": 255.30372416741739,
+   "height": 221.055492696873,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 0,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "index": "bM9",
+   "roundness": {
+    "type": 3
+   },
+   "seed": 709084694,
+   "version": 36,
+   "versionNonce": 1834119114,
+   "isDeleted": true,
+   "boundElements": null,
+   "updated": 1796836200008,
+   "link": null,
+   "locked": false
   }
  ]
 }
