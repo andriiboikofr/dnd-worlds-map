@@ -624,6 +624,41 @@
    "originalText": "пупупупупу\n-дмка",
    "autoResize": true,
    "lineHeight": 1.35
+  },
+  {
+   "id": "YMHo5WQFQ8Bwuhm2xtnQi",
+   "type": "image",
+   "x": 713.0869689026246,
+   "y": 529.1378140464474,
+   "width": 327.46875,
+   "height": 273.65625,
+   "angle": 0,
+   "strokeColor": "transparent",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 0,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "index": "a6",
+   "roundness": null,
+   "seed": 2086736911,
+   "version": 161,
+   "versionNonce": 2056302671,
+   "isDeleted": false,
+   "boundElements": null,
+   "updated": 1796836669391,
+   "link": null,
+   "locked": false,
+   "status": "pending",
+   "fileId": "849b9963a167acf3cda06363646ecf73e5b1e584",
+   "scale": [
+    1,
+    1
+   ],
+   "crop": null
   }
  ]
 }
