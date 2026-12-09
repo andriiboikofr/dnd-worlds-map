@@ -53,15 +53,16 @@ export function App({ invited }: { invited: boolean }) {
     setActiveId(dimensionId)
   }
 
+  /** Go to a character (from the list, a profile, the scheme): its dimension, then its place on the board. */
   function jump(id: string) {
     const v = getCampaign().variants[id]
     if (!v) return
-    if (v.dimensionId === active?.id && api) jumpTo(api, id)
-    else open(v.dimensionId, id)
+    if (v.dimensionId === active?.id && api) goTo(id)
+    else open(v.dimensionId, id) // the board opens at its first place
   }
 
-  /** A card in the character spot was clicked: go to where the character is on the board. */
-  function fromRoster(variantId: string) {
+  /** On the open board: straight to the character's place, or a choice when it has several. */
+  function goTo(variantId: string) {
     if (!api) return
     const list = placesOf(api, variantId)
     if (list.length > 1) return setPlaces({ variantId, list })
@@ -190,7 +191,7 @@ export function App({ invited }: { invited: boolean }) {
         <main>
           {!hidden.left && <CharacterList activeDimension={active.id} onJump={jump} />}
           <section className="canvas">
-            <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected} onRoster={fromRoster}
+            <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected} onRoster={goTo}
               topRight={<>
                 <StickyTool api={api} />
                 <button className="primary" onClick={() => setModal('new')}>＋ Персонаж</button>
@@ -232,7 +233,7 @@ export function App({ invited }: { invited: boolean }) {
       )}
 
       {active && api && (modal === 'new' || modal === 'fromSelection') && (
-        <CharacterDialog dimensionName={active.name} fromSelection={modal === 'fromSelection'} onClose={closeModal}
+        <CharacterDialog dimensionId={active.id} dimensionName={active.name} fromSelection={modal === 'fromSelection'} onClose={closeModal}
           initialName={modal === 'fromSelection' ? suggestName(api, selected) : ''}
           onSubmit={async (name, sameAs, portrait) => {
             const ids = modal === 'new' ? await createOnCanvas(api, name, portrait) : selected
@@ -253,9 +254,14 @@ export function App({ invited }: { invited: boolean }) {
         <div className="overlay" onPointerDown={(e) => e.target === e.currentTarget && setPlaces(null)}>
           <div className="modal" role="dialog" aria-label="Де цей персонаж на дошці">
             <h2>{displayName(c, c.variants[places.variantId])}: {places.list.length} місця на дошці</h2>
+            <p className="hint">Від найпершого до найновішого.</p>
             {places.list.map((p, i) => (
-              <div className="row" key={i}>
-                <span className="grow">{i + 1}. {p.about}</span>
+              <div className="row place" key={i}>
+                <div className="grow">
+                  <div>{i + 1}. {p.about}</div>
+                  <small>{p.when}{p.first && <b> · перше</b>}</small>
+                  {p.near.length > 0 && <small>Поруч: {p.near.join(', ')}</small>}
+                </div>
                 <button className="primary" onClick={() => { setPlaces(null); showElements(api, api.getSceneElements().filter((e) => p.ids.includes(e.id))) }}>Перейти</button>
               </div>
             ))}

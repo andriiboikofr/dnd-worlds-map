@@ -6,7 +6,7 @@ const items = [
   // inside the frame: centre given from the frame's top-left corner (600, 700)
   { id: 'img', type: 'image', parent: { id: 'f' }, position: { x: 200, y: 150, relativeTo: 'parent_top_left' }, geometry: { width: 100, height: 100, rotation: 90 } },
   { id: 'name', type: 'text', parent: { id: 'f' }, data: { content: '<p><strong>Elara</strong> &amp; co</p>' }, position: { x: 200, y: 215, relativeTo: 'parent_top_left' }, geometry: { width: 120 }, style: { fontSize: '18' } },
-  { id: 'far', type: 'text', data: { content: 'Unrelated' }, position: { x: 5000, y: 5000 }, geometry: { width: 120 } },
+  { id: 'far', type: 'text', data: { content: 'Unrelated' }, position: { x: 5000, y: 5000 }, geometry: { width: 120 }, createdAt: '2024-03-01T10:00:00Z' },
   { id: 'note', type: 'sticky_note', data: { content: '<p>line one</p><p>line two</p>' }, position: { x: 0, y: 0 }, geometry: { width: 200, height: 200 }, style: { fillColor: 'pink' } },
   { id: 'emb', type: 'embed', data: { url: 'https://example.com' }, position: { x: -500, y: 0 }, geometry: { width: 300, height: 200 } },
 ]
@@ -44,6 +44,8 @@ test('convertMiro: positions, types, connectors, character candidates', () => {
   expect(get('img')).toMatchObject({ type: 'image', x: 750, y: 800, width: 100, height: 100, fileId: 'hash1' })
   expect(get('img').angle).toBeCloseTo(Math.PI / 2)
   expect(get('name')).toMatchObject({ type: 'text', text: 'Elara & co', fontSize: 18 })
+  expect(get('far').customData).toEqual({ miroId: 'far', created: Date.UTC(2024, 2, 1, 10) }) // made in Miro then
+  expect(get('name').customData.created).toBe(0) // not known
   expect(get('note')).toMatchObject({ type: 'rectangle', backgroundColor: '#ea94bb', label: { text: 'line one\nline two' } })
   expect(get('emb')).toMatchObject({ type: 'rectangle', label: { text: '[Miro embed] https://example.com' } })
   expect(skeletons.at(-1)).toBe(get('f')) // frames come after their children

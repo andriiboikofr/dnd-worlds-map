@@ -86,9 +86,13 @@ p { margin: 4px 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { padding: 1px 8px; border-radius: 999px; font-size: 12px; background: #fff; }
 .chip.on { background: #e5e2fb; border-color: var(--accent); }
+.chips.pick { max-height: 150px; overflow-y: auto; margin-top: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; }
+.chips.pick .chip { padding: 3px 10px; font-size: 13px; }
 .portrait { flex: 0 0 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px dashed var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; font-size: 20px; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 .portrait-pick { display: flex; flex-direction: column; align-items: center; }
+.row.place { align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--line); }
+.row.place small { display: block; }
 .modal .preview { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
 .comment { padding: 6px 8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 .comment p { white-space: pre-wrap; }

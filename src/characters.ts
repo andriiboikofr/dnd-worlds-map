@@ -5,6 +5,7 @@ import {
 import type { ExcalidrawElement, FileId } from '@excalidraw/excalidraw/element/types'
 import type { BinaryFileData, DataURL, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import { fileIdFor, getCampaign, loadAsset, newId, put, remove, saveAsset, toDataURL } from './store'
+import { readableView } from './view'
 import { type Campaign, displayName, live } from './types'
 
 // A canvas item belongs to a character through `customData.variantId`.
@@ -188,18 +189,34 @@ export async function createOnCanvas(api: API, name: string, portrait?: File): P
   return [shape.id, centred.id]
 }
 
-/** Scroll to a character on the open board and select it (which opens its profile). */
+/**
+ * The separate places a character has on the board (a picture with its name label is one place),
+ * top to bottom. The card in the character spot is not counted.
+ */
+export function placeGroups(api: API, variantId: string): ExcalidrawElement[][] {
+  const groups = new Map<string, ExcalidrawElement[]>()
+  for (const e of api.getSceneElements()) {
+    if (variantOf(e) !== variantId || isRoster(e)) continue
+    const key = e.groupIds.at(-1) ?? e.id
+    ;(groups.get(key) ?? groups.set(key, []).get(key)!).push(e)
+  }
+  const top = (els: ExcalidrawElement[]) => Math.min(...els.map((e) => e.y))
+  return [...groups.values()].sort((a, b) => top(a) - top(b))
+}
+
+/**
+ * Scroll to a character on the open board and select it (which opens its profile). Only one of its
+ * places: fitting several far-apart ones at once would zoom out until nothing can be read.
+ */
 export function jumpTo(api: API, variantId: string) {
-  const all = api.getSceneElements().filter((e) => variantOf(e) === variantId)
-  // its places on the board itself; the card in the character spot only if there is nothing else
-  const els = all.filter((e) => !isRoster(e))
-  showElements(api, els.length ? els : all)
+  const [first] = placeGroups(api, variantId)
+  showElements(api, first ?? api.getSceneElements().filter((e) => variantOf(e) === variantId))
 }
 
 /** Scroll the view to these items; select them unless `select` is false. */
 export function showElements(api: API, els: readonly ExcalidrawElement[], select = true) {
   if (!els.length) return
-  api.scrollToContent(els, { fitToContent: true, maxZoom: 1, animate: true })
+  api.updateScene({ appState: readableView(api.getAppState(), els) })
   if (!select) return
   const group = els[0].groupIds.at(-1)
   api.updateScene({

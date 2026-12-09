@@ -4,6 +4,7 @@ import { useCampaign } from './store'
 import { live } from './types'
 
 type Props = {
+  dimensionId: string
   dimensionName: string
   /** Pre-filled when made from selected canvas items; those already carry their own picture. */
   initialName?: string
@@ -12,10 +13,11 @@ type Props = {
   onClose: () => void
 }
 
-export function CharacterDialog({ dimensionName, initialName = '', fromSelection, onSubmit, onClose }: Props) {
+export function CharacterDialog({ dimensionId, dimensionName, initialName = '', fromSelection, onSubmit, onClose }: Props) {
   const c = useCampaign()
   const [name, setName] = useState(initialName)
-  const [sameAs, setSameAs] = useState('')
+  // the general character this one is a version of: picked from the chips, or found by the typed name
+  const [chosen, setChosen] = useState<string>()
   const [portrait, setPortrait] = useState<File>()
   const [preview, setPreview] = useState<string>()
   useEffect(() => {
@@ -26,8 +28,14 @@ export function CharacterDialog({ dimensionName, initialName = '', fromSelection
   }, [portrait])
 
   const characters = live(c.characters)
-  const general = (sameAs.trim() || name.trim()).toLowerCase()
-  const match = characters.find((x) => x.name.trim().toLowerCase() === general)
+  const typed = name.trim().toLowerCase()
+  const match = characters.find((x) => x.id === chosen) ?? characters.find((x) => x.name.trim().toLowerCase() === typed)
+  const sameAs = match?.name ?? ''
+  const dimsOf = (id: string) => live(c.variants).filter((v) => v.characterId === id && !c.dimensions[v.dimensionId]?.deleted)
+  // names sharing a word with what is typed come first («Темна Гуля» brings up «Гуля»)
+  const words = typed.split(/\s+/).filter((w) => w.length > 1)
+  const near = (n: string) => words.filter((w) => n.toLowerCase().includes(w)).length
+  const chips = [...characters].sort((a, b) => near(b.name) - near(a.name) || a.name.localeCompare(b.name))
   const elsewhere = match
     ? live(c.variants).filter((v) => v.characterId === match.id).map((v) => c.dimensions[v.dimensionId]?.name).filter(Boolean)
     : []
@@ -48,10 +56,26 @@ export function CharacterDialog({ dimensionName, initialName = '', fromSelection
           Ім'я в цьому вимірі
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} list="known-characters" placeholder="напр. Елара" />
         </label>
-        <label>
-          Та сама особа, що й <small>(лише якщо деінде має інше ім'я)</small>
-          <input value={sameAs} onChange={(e) => setSameAs(e.target.value)} list="known-characters" placeholder="виберіть наявного персонажа" />
-        </label>
+        {chips.length > 0 && (
+          <div>
+            <label id="pick-general">Це версія вже відомого персонажа?</label>
+            <small>Виберіть, якщо він уже є в іншому вимірі, навіть під іншим ім'ям.</small>
+            <div className="chips pick" role="listbox" aria-labelledby="pick-general">
+              <button type="button" role="option" aria-selected={!match} className={`chip ${match ? '' : 'on'}`}
+                onClick={() => setChosen(undefined)}>＋ Новий персонаж</button>
+              {chips.map((x) => {
+                const dims = dimsOf(x.id)
+                return (
+                  <button type="button" role="option" key={x.id} aria-selected={match?.id === x.id} className={`chip ${match?.id === x.id ? 'on' : ''}`}
+                    title={dims.length ? `Є у вимірах: ${dims.map((v) => c.dimensions[v.dimensionId]?.name).join(', ')}` : 'Ще в жодному вимірі'}
+                    onClick={() => { setChosen(x.id); if (!name.trim()) setName(x.name) }}>
+                    {x.name}{dims.some((v) => v.dimensionId === dimensionId) && <small> · тут</small>}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
         <datalist id="known-characters">
           {characters.map((x) => <option key={x.id} value={x.name} />)}
         </datalist>
@@ -69,8 +93,8 @@ export function CharacterDialog({ dimensionName, initialName = '', fromSelection
         {name.trim() && (
           <p className="hint">
             {match
-              ? `Додає версію персонажа «${match.name}» у вимірі «${dimensionName}»${elsewhere.length ? `. Уже є у вимірах: ${elsewhere.join(', ')}` : ''}.`
-              : `Створює нового персонажа «${sameAs.trim() || name.trim()}».`}
+              ? `Додає версію персонажа «${match.name}» у вимірі «${dimensionName}»${match.name.toLowerCase() !== typed ? ` (тут — «${name.trim()}»)` : ''}${elsewhere.length ? `. Уже є у вимірах: ${elsewhere.join(', ')}` : ''}.`
+              : `Створює нового персонажа «${name.trim()}».`}
           </p>
         )}
         <div className="row end">

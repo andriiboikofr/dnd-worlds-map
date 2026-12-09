@@ -1,9 +1,9 @@
-import { CaptureUpdateAction, Excalidraw, FONT_FAMILY, getSceneVersion, restoreElements, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw'
+import { CaptureUpdateAction, Excalidraw, FONT_FAMILY, getSceneVersion, newElementWith, restoreElements, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { type API, applyNames, assetFile, isPulling, isRoster, jumpTo, pullNames, variantOf } from './characters'
+import { type API, applyNames, assetFile, isPulling, isRoster, pullNames, showElements, variantOf } from './characters'
 import { parseBoard, serializeBoard } from './merge'
 import { syncRoster } from './roster'
 import { fitStickies } from './stickies'
@@ -20,7 +20,7 @@ type Props = {
   focus?: string
   onApi: (api: API | null) => void
   onSelect: (elementIds: string[]) => void
-  /** A card in the board's character spot was clicked. */
+  /** Go to a character: a card in the board's character spot was clicked, or the board opened for one (`focus`). */
   onRoster: (variantId: string) => void
   topRight: ReactNode
 }
@@ -30,7 +30,7 @@ export function Board({ dimensionId, focus, onApi, onSelect, onRoster, topRight 
   const api = useRef<API | null>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const s = useRef({
-    loaded: false, announced: false, count: 0, saved: -1, sel: '', view: '', timer: 0, roster: '',
+    loaded: false, announced: false, count: 0, saved: -1, sel: '', view: '', timer: 0, roster: '', known: new Set<string>(),
     latest: null as null | { elements: readonly OrderedExcalidrawElement[]; appState: AppState; files: BinaryFiles },
   }).current
   const path = `boards/${dimensionId}.json`
@@ -52,9 +52,10 @@ export function Board({ dimensionId, focus, onApi, onSelect, onRoster, topRight 
     }
     const view = JSON.parse(localStorage.getItem(`view:${dimensionId}`) ?? 'null')
     s.count = elements.length
+    s.known = new Set(elements.map((e) => e.id))
     s.loaded = true
     return {
-      elements, files, scrollToContent: !view,
+      elements, files, scrollToContent: false,
       // Transparent, so the dotted background drawn behind the canvas (styles.css) shows through.
       appState: { currentItemRoughness: 0, currentItemFontFamily: FONT_FAMILY.Nunito, viewBackgroundColor: 'transparent', ...view },
     }
@@ -169,8 +170,24 @@ export function Board({ dimensionId, focus, onApi, onSelect, onRoster, topRight 
         }
         if (!s.announced) {
           s.announced = true
-          if (focus) setTimeout(() => api.current && jumpTo(api.current, focus))
+          // first time on this board: not an overview of everything, but its start at a readable size
+          const a = api.current
+          if (a && !localStorage.getItem(`view:${dimensionId}`)) {
+            const els = a.getSceneElements()
+            const start = els.filter(isRoster)
+            if (els.length) showElements(a, start.length ? start : els, false)
+          }
+          // arriving from another dimension to see a character: the same as picking it here
+          if (focus) setTimeout(() => onRosterRef.current(focus))
           refreshRoster()
+        }
+        // Excalidraw keeps no creation time: stamp new items once they are finished (not mid-drawing or typing)
+        if (!appState.newElement && !appState.editingTextElement && !appState.multiElement && api.current) {
+          const fresh = elements.filter((e) => !s.known.has(e.id))
+          fresh.forEach((e) => s.known.add(e.id))
+          const now = Date.now()
+          const stamp = new Map(fresh.filter((e) => !('created' in (e.customData ?? {}))).map((e) => [e.id, newElementWith(e, { customData: { ...e.customData, created: now } })]))
+          if (stamp.size) api.current.updateScene({ elements: api.current.getSceneElementsIncludingDeleted().map((e) => stamp.get(e.id) ?? e), captureUpdate: CaptureUpdateAction.NEVER })
         }
         const fitted = fitStickies(elements, appState)
         if (fitted && api.current) {

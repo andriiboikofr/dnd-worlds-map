@@ -14,6 +14,7 @@ export type MiroItem = {
   position?: { x: number; y: number; relativeTo?: string }
   geometry?: { width?: number; height?: number; rotation?: number }
   parent?: { id: string } | null
+  createdAt?: string
 }
 export type MiroConnector = {
   id: string
@@ -89,7 +90,8 @@ export function convertMiro(items: MiroItem[], connectors: MiroConnector[], file
     const base = {
       id: `miro-${i.id}`, x: b.x, y: b.y, width: b.w, height: b.h, roughness: 0,
       angle: (((i.geometry?.rotation ?? 0) * Math.PI) / 180) as never,
-      customData: { miroId: i.id },
+      // when it was made in Miro (0: not known), so the board can tell which picture came first
+      customData: { miroId: i.id, created: Date.parse(i.createdAt ?? '') || 0 },
     }
     const text = plain(i.data?.content ?? i.data?.title)
     const fontSize = Number(s.fontSize) || 14

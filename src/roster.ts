@@ -1,7 +1,7 @@
 import { CaptureUpdateAction, FONT_FAMILY, convertToExcalidrawElements, newElementWith, restoreElements } from '@excalidraw/excalidraw'
 import type { ExcalidrawElement, ExcalidrawTextElement, FileId } from '@excalidraw/excalidraw/element/types'
 import type { BinaryFileData } from '@excalidraw/excalidraw/types'
-import { type API, assetFile, isRoster, variantOf } from './characters'
+import { type API, assetFile, isRoster, placeGroups, variantOf } from './characters'
 import { fileIdFor, getCampaign, loadAsset, newId, saveAsset } from './store'
 import { type Variant, displayName, live } from './types'
 
@@ -147,37 +147,63 @@ async function syncNow(api: API, dimensionId: string) {
 /** The character spot's own items. */
 export const rosterElements = (api: API) => api.getSceneElements().filter(isRoster)
 
-export type Place = { ids: string[]; about: string }
+export type Place = { ids: string[]; about: string; when: string; first: boolean; near: string[] }
 
-/** Where on the board (outside the character spot) a character appears, each with a few words on where that is. */
+// When a place was put on the board: its own time (`customData.created`, stamped by Board.tsx or
+// taken from Miro), or for older Miro items just their order: Miro numbers items as they are made.
+type When = { t: number; miro?: bigint }
+function whenOf(els: El[]): When {
+  const times = els.map((e) => Number(e.customData?.created) || 0).filter(Boolean)
+  if (times.length) return { t: Math.min(...times) }
+  const ids = els.map((e) => String(e.customData?.miroId ?? '')).filter((id) => /^\d+$/.test(id)).map(BigInt)
+  return ids.length ? { t: 0, miro: ids.reduce((a, b) => (a < b ? a : b)) } : { t: Infinity }
+}
+const earlier = (a: When, b: When) =>
+  a.miro !== undefined && b.miro !== undefined ? (a.miro < b.miro ? -1 : a.miro > b.miro ? 1 : 0) : a.t - b.t
+const whenText = (w: When) =>
+  w.miro !== undefined ? 'перенесено з Miro'
+    : Number.isFinite(w.t) ? `додано ${new Date(w.t).toLocaleString('uk', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+      : 'час невідомий'
+
+/**
+ * Where on the board (outside the character spot) a character appears, earliest first: a few words
+ * on where that is, when it was added, and the three characters standing nearest.
+ */
 export function placesOf(api: API, variantId: string): Place[] {
   const alive = api.getSceneElements()
-  const groups = new Map<string, El[]>()
-  for (const e of alive) {
-    if (variantOf(e) !== variantId || isRoster(e)) continue
-    const key = e.groupIds.at(-1) ?? e.id
-    ;(groups.get(key) ?? groups.set(key, []).get(key)!).push(e)
-  }
+  const c = getCampaign()
   // headings: big free-standing text, and named frames
   const headings: { e: El; text: string }[] = alive.flatMap((e): { e: El; text: string }[] =>
     e.type === 'text' && !e.containerId && e.fontSize >= 28 && !e.customData?.variantId && !isRoster(e) ? [{ e, text: e.originalText }]
       : e.type === 'frame' && e.name ? [{ e, text: e.name }] : [])
   const centre = (e: El) => ({ x: e.x + e.width / 2, y: e.y + e.height / 2 })
-  return [...groups.values()]
-    .map((els) => {
-      const x = els.reduce((s, e) => s + centre(e).x, 0) / els.length, y = els.reduce((s, e) => s + centre(e).y, 0) / els.length
-      // the closest heading, where bigger headings reach further (a section title beats a nearby aside)
-      const size = (e: El) => (e.type === 'text' ? e.fontSize : 200)
-      const near = headings.map((h) => ({ ...h, d: Math.hypot(centre(h.e).x - x, centre(h.e).y - y) / Math.sqrt(size(h.e)) })).sort((a, b) => a.d - b.d)[0]
-      const text = near?.text.replace(/\s+/g, ' ').trim()
-      const image = els.find((e) => e.type === 'image')
-      return { y, image: image ? image.width * image.height : 0, ids: els.map((e) => e.id), text }
-    })
-    .sort((a, b) => a.y - b.y)
-    .map((p, _, all) => {
-      // two pictures near the same heading still differ in size
-      const what = !p.image ? 'Підпис' : all.filter((o) => o.image).length < 2 ? 'Зображення'
-        : p.image === Math.max(...all.map((o) => o.image)) ? 'Більше зображення' : 'Менше зображення'
-      return { ids: p.ids, about: p.text ? `${what} поруч із «${p.text.length > 40 ? p.text.slice(0, 39) + '…' : p.text}»` : what }
-    })
+  // everyone else's pictures and labels on the board
+  const others = alive.filter((e) => variantOf(e) && variantOf(e) !== variantId && !isRoster(e) && c.variants[variantOf(e)!] && !c.variants[variantOf(e)!].deleted)
+  const places = placeGroups(api, variantId).map((els) => {
+    const x = els.reduce((s, e) => s + centre(e).x, 0) / els.length, y = els.reduce((s, e) => s + centre(e).y, 0) / els.length
+    // the closest heading, where bigger headings reach further (a section title beats a nearby aside)
+    const size = (e: El) => (e.type === 'text' ? e.fontSize : 200)
+    const heading = headings.map((h) => ({ ...h, d: Math.hypot(centre(h.e).x - x, centre(h.e).y - y) / Math.sqrt(size(h.e)) })).sort((a, b) => a.d - b.d)[0]
+    const near: string[] = []
+    for (const e of [...others].sort((a, b) => Math.hypot(centre(a).x - x, centre(a).y - y) - Math.hypot(centre(b).x - x, centre(b).y - y))) {
+      const name = displayName(c, c.variants[variantOf(e)!])
+      if (!near.includes(name)) near.push(name)
+      if (near.length === 3) break
+    }
+    const image = els.find((e) => e.type === 'image')
+    return { when: whenOf(els), image: image ? image.width * image.height : 0, ids: els.map((e) => e.id), text: heading?.text.replace(/\s+/g, ' ').trim(), near }
+  }).sort((a, b) => earlier(a.when, b.when))
+
+  // two pictures near the same heading still differ in size
+  const sizes = new Set(places.filter((o) => o.image).map((o) => Math.round(o.image)))
+  return places.map((p, i) => {
+    const what = !p.image ? 'Підпис' : sizes.size < 2 ? 'Зображення'
+      : Math.round(p.image) === Math.max(...sizes) ? 'Більше зображення' : 'Менше зображення'
+    return {
+      ids: p.ids, near: p.near, when: whenText(p.when),
+      // only when it is really known to come before the others
+      first: i === 0 && places.length > 1 && Number.isFinite(p.when.t) && earlier(p.when, places[1].when) < 0,
+      about: p.text ? `${what} поруч із «${p.text.length > 40 ? p.text.slice(0, 39) + '…' : p.text}»` : what,
+    }
+  })
 }

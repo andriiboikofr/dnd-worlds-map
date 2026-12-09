@@ -35,6 +35,7 @@
         position: { x: it.x, y: it.y, relativeTo: it.relativeTo },
         geometry: { width: it.width, height: it.height, rotation: it.rotation },
         parent: it.parentId ? { id: it.parentId } : null,
+        createdAt: it.createdAt,
       })
     }
   }

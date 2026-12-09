@@ -1,6 +1,6 @@
 import { CaptureUpdateAction, convertToExcalidrawElements } from '@excalidraw/excalidraw'
 import { useState } from 'react'
-import { type API, assetFile, linkElements, resolveVariant } from './characters'
+import { type API, assetFile, linkElements, resolveVariant, showElements } from './characters'
 import { sniffMime } from './merge'
 import { type Candidate, type MiroConnector, type MiroItem, bindLoose, convertMiro } from './miro'
 import consoleCode from './miro-console.js?raw'
@@ -80,7 +80,7 @@ export function MiroImport({ api, dimensionId, dimensionName, onClose }: Props) 
     const elements = bindLoose(convertToExcalidrawElements(skeletons), links)
     api.addFiles(binaries)
     api.updateScene({ elements: [...api.getSceneElementsIncludingDeleted(), ...elements], captureUpdate: CaptureUpdateAction.IMMEDIATELY })
-    api.scrollToContent(elements, { fitToContent: true })
+    showElements(api, elements, false)
 
     const idOf = new Map(elements.filter((e) => e.customData?.miroId).map((e) => [e.customData!.miroId as string, e.id]))
     setFound(candidates.flatMap((c) => {
