@@ -22,16 +22,14 @@
    "index": "a0",
    "roundness": null,
    "seed": 121024160,
-   "version": 12,
-   "versionNonce": 801704800,
-   "isDeleted": false,
-   "boundElements": null,
-   "updated": 1796777474022,
+   "version": 14,
+   "versionNonce": 687483078,
+   "isDeleted": true,
+   "boundElements": [],
+   "updated": 1796832701705,
    "link": null,
    "locked": false,
-   "customData": {
-    "variantId": "40e2a370-957f-4194-b2fc-4ec085791319"
-   }
+   "customData": {}
   },
   {
    "id": "vxJ126_lLM4mHSJDeb74e",
@@ -55,17 +53,14 @@
    "index": "a1",
    "roundness": null,
    "seed": 1437063840,
-   "version": 13,
-   "versionNonce": 491822944,
-   "isDeleted": false,
-   "boundElements": null,
-   "updated": 1796777474022,
+   "version": 15,
+   "versionNonce": 430845594,
+   "isDeleted": true,
+   "boundElements": [],
+   "updated": 1796832701705,
    "link": null,
    "locked": false,
-   "customData": {
-    "variantId": "40e2a370-957f-4194-b2fc-4ec085791319",
-    "role": "name"
-   },
+   "customData": {},
    "text": "Капітоліна",
    "fontSize": 20,
    "fontFamily": 6,

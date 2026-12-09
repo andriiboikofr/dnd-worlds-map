@@ -264,10 +264,10 @@
   "62a20b3a-d458-4334-9cb3-c091d0723878": {
    "id": "62a20b3a-d458-4334-9cb3-c091d0723878",
    "name": "Терен",
-   "description": "",
+   "description": "Вартовий",
    "tags": [],
    "fields": [],
-   "updated": 1796779696865,
+   "updated": 1796834861789,
    "portrait": "6daaf0670aed85c0ef124dccfa0f8abd733ccd0f"
   },
   "63bcacb7-7d0f-49af-b7a8-37db376f7fad": {
@@ -592,11 +592,11 @@
   },
   "e52d8c73-a493-45ed-9283-2d5dfdb3a08a": {
    "id": "e52d8c73-a493-45ed-9283-2d5dfdb3a08a",
-   "name": "Без імені 3",
+   "name": "Греція",
    "description": "",
    "tags": [],
    "fields": [],
-   "updated": 1796779696875,
+   "updated": 1796832478001,
    "portrait": "dbbec8e4ffc84f29e68114b6942dd5f6532d96c3"
   },
   "ecf7d5c3-b52d-4630-b332-0cd9133c35ca": {
@@ -672,12 +672,12 @@
    "id": "032deaa4-dccc-4499-afd3-371196dc958a",
    "characterId": "78779a6d-a069-4128-82a8-c3cc62772f36",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Бібліотекар. Допомагає у ритуалі переміщень між світами",
    "tags": [
     "вбитий"
    ],
    "fields": [],
-   "updated": 1796779696868,
+   "updated": 1796834045680,
    "portrait": "2ae0caa954d78abaee9531e4623254ce49b1f791"
   },
   "0411d3b5-18a4-4a92-8f47-b29b95496052": {
@@ -889,13 +889,14 @@
    "tags": [],
    "fields": [],
    "name": "Капітоліна",
-   "updated": 1796777454938
+   "updated": 1796832697528,
+   "deleted": true
   },
   "477bfa99-fed0-4e1a-ab44-f0049310c03c": {
    "id": "477bfa99-fed0-4e1a-ab44-f0049310c03c",
    "characterId": "9a8414c2-3f9a-40c9-bf50-1f245c33feb8",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Кравчиня. Поїхала з міста",
    "tags": [],
    "fields": [
     {
@@ -903,7 +904,7 @@
      "value": "-1"
     }
    ],
-   "updated": 1796779696866,
+   "updated": 1796833761169,
    "portrait": "77e0d2f33fcbdf6ed90463f0139925503ae6e04c"
   },
   "47f90fb1-470b-478c-bad7-394fe0a4c1cf": {
@@ -974,10 +975,10 @@
    "id": "542edce7-ce1a-4af3-8b92-9bbbb390c767",
    "characterId": "8750c2cc-8db1-4899-aa7e-31be897aef9e",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Був у підземеллі, потім пішов до доків",
    "tags": [],
    "fields": [],
-   "updated": 1796779696873,
+   "updated": 1796833964312,
    "portrait": "2ee82b3f5fdd1fab811e0c442a56c082de311681"
   },
   "580b7286-260b-48fe-b378-7b220f744396": {
@@ -1022,10 +1023,10 @@
    "id": "5a85eb26-4ff0-4365-84d8-6b4cb463f031",
    "characterId": "1b039ff0-13aa-4c26-8eab-3df6cd1e7d5d",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "На момент телепортації - в іншому місті шукає ліки для Святої, може не встигнути",
    "tags": [],
    "fields": [],
-   "updated": 1796779696867,
+   "updated": 1796833317446,
    "portrait": "3488a8d471f3b162a37bc54eec504386dd23d198"
   },
   "635560f8-9048-4a0d-8ba8-9b3ca701fe98": {
@@ -1047,7 +1048,7 @@
    "id": "6530eaac-3adf-43b9-848b-f39d7901b3ed",
    "characterId": "63bcacb7-7d0f-49af-b7a8-37db376f7fad",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Командувач варти. Расист. У френдзоні",
    "tags": [
     "загинув"
    ],
@@ -1057,14 +1058,14 @@
      "value": "-5"
     }
    ],
-   "updated": 1796779696869,
+   "updated": 1796834006461,
    "portrait": "9c5dce19bf15c27d25598a17b5a7ec98304cf3b3"
   },
   "6b8f19df-e077-490d-a22f-8f346d6499fc": {
    "id": "6b8f19df-e077-490d-a22f-8f346d6499fc",
    "characterId": "da5e3dd9-3785-4a81-a055-910fce11ca76",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Вартова",
    "tags": [],
    "fields": [
     {
@@ -1072,7 +1073,7 @@
      "value": "+5"
     }
    ],
-   "updated": 1796779696869,
+   "updated": 1796832825849,
    "portrait": "8e769abd761e70ef06cc45ee0550365df4beb160"
   },
   "784621de-7a5d-4106-a6a9-97d685e7a003": {
@@ -1127,10 +1128,10 @@
    "id": "821f2e40-b0a5-4cb7-b8bf-93470fd2b476",
    "characterId": "b591093c-f949-4418-85e9-26f4a37cdaf5",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Вивчає архітектуру церкви, у посаді голови міста не зацікавлений",
    "tags": [],
    "fields": [],
-   "updated": 1796779696877,
+   "updated": 1796833375726,
    "portrait": "e561868c1d55300c47efe9a739b2a17bf605d04c"
   },
   "860c0ff0-c584-4408-83f7-c4802cd80c9b": {
@@ -1333,7 +1334,7 @@
    "id": "b60ee307-31a5-4159-b538-9436dba5f16f",
    "characterId": "8454e806-d54d-4a21-8ef3-cc081aaed4fb",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Радник голови міста. Був вкрадений привидкою з пляжу. ",
    "tags": [],
    "fields": [
     {
@@ -1341,7 +1342,7 @@
      "value": "+2"
     }
    ],
-   "updated": 1796779696876,
+   "updated": 1796833795064,
    "portrait": "58d6ffd620c587d156adceaaa4092cef7310ab3f"
   },
   "b7562b8c-b9d9-4a48-bb55-6dbbaf5cf4a5": {
@@ -1358,7 +1359,7 @@
    "id": "c1138c51-50bb-46e6-8740-85aed4c7f5ae",
    "characterId": "08ecbe11-2eff-415e-8918-ae2838b096e2",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Друїдка",
    "tags": [],
    "fields": [
     {
@@ -1366,14 +1367,14 @@
      "value": "+2"
     }
    ],
-   "updated": 1796779696871,
+   "updated": 1796833981796,
    "portrait": "9a157a06cd2474668ea167747b65556fbcc282dc"
   },
   "c174e93e-a1bc-478d-b859-c67a281eeb60": {
    "id": "c174e93e-a1bc-478d-b859-c67a281eeb60",
    "characterId": "c82afc8f-89ff-4e4c-a64e-8f647e4744e7",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Продавчиня зіль, власниця фікуса. Висока ельфійка",
    "tags": [],
    "fields": [
     {
@@ -1385,7 +1386,7 @@
      "value": "+22"
     }
    ],
-   "updated": 1796779696871,
+   "updated": 1796833532692,
    "portrait": "63892bb5643c2baf80d2848103efb6d6960cad97"
   },
   "c9d30143-3295-4237-9dce-5209b03935fe": {
@@ -1395,17 +1396,17 @@
    "description": "",
    "tags": [],
    "fields": [],
-   "updated": 1796779696870,
+   "updated": 1796833868549,
    "portrait": "fdbab4375b8feb1d47ae02b0ed2889e95cf47952"
   },
   "cd742bce-f43e-4d20-b0de-e95cd5041857": {
    "id": "cd742bce-f43e-4d20-b0de-e95cd5041857",
    "characterId": "b383a1b2-27ca-4391-9501-59de397c158a",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Священник\n",
    "tags": [],
    "fields": [],
-   "updated": 1796779696871,
+   "updated": 1796832630093,
    "portrait": "03cabe585191488550ce7a1965385267e97ff23d"
   },
   "d3907cc0-9c34-4fff-b3ca-a09bf059c4ad": {
@@ -1424,8 +1425,9 @@
      "value": "+9"
     }
    ],
-   "updated": 1796779696875,
-   "portrait": "dbbec8e4ffc84f29e68114b6942dd5f6532d96c3"
+   "updated": 1796832470718,
+   "portrait": "dbbec8e4ffc84f29e68114b6942dd5f6532d96c3",
+   "name": "Греція"
   },
   "d6ce0250-d284-4249-aa1d-be6ac054d5ec": {
    "id": "d6ce0250-d284-4249-aa1d-be6ac054d5ec",
@@ -1517,27 +1519,27 @@
    "id": "f52aa28c-b435-4f69-b2a5-57262c886b71",
    "characterId": "4c0a6ea8-cb8a-4f20-a9bf-ad5c2fb8f3b2",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Друїдка",
    "tags": [],
    "fields": [],
-   "updated": 1796779696872,
+   "updated": 1796833811841,
    "portrait": "dc7e722905d131a593cab90d12f113ad579451d1"
   },
   "f99055c8-c04d-4377-b3ea-04023b5fb94a": {
    "id": "f99055c8-c04d-4377-b3ea-04023b5fb94a",
    "characterId": "b4159aa8-b6ad-42a1-9f4b-87ba881a9dc8",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Священник, хоче піти з церкви до іншої богині, через це конфлікт з Іммералем. Кохає богиню. Дуже.",
    "tags": [],
    "fields": [],
-   "updated": 1796779696874,
+   "updated": 1796833611001,
    "portrait": "7432529ef33a1ea8194eec00f62dc8331e4ffb17"
   },
   "f99ce94d-1e3f-4e42-93dd-9311d0400cc9": {
    "id": "f99ce94d-1e3f-4e42-93dd-9311d0400cc9",
    "characterId": "32badd2d-fd65-4ddc-b603-890a21df8c1f",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Майстриня з зіль\n",
    "tags": [],
    "fields": [
     {
@@ -1545,7 +1547,7 @@
      "value": "+2"
     }
    ],
-   "updated": 1796779696871,
+   "updated": 1796832605561,
    "portrait": "8e76806eecbbe53ad5f413b8b8cf02ee7ba29d1f"
   },
   "fa9e0e83-7fbe-4c32-9d54-3d3ffb14dd55": {
@@ -1572,7 +1574,7 @@
    "id": "fae4f7c0-3fd5-4526-bb67-43913ed36710",
    "characterId": "7b701550-189d-4d90-8341-bc9660034b4a",
    "dimensionId": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
-   "description": "",
+   "description": "Власник таверни і Андрія",
    "tags": [],
    "fields": [
     {
@@ -1584,7 +1586,7 @@
      "value": "+20"
     }
    ],
-   "updated": 1796779696871,
+   "updated": 1796833432654,
    "portrait": "a9ac06d3a2f4f9539fbfc6fe3dda25fb26177035"
   },
   "ff304742-f596-4556-acb8-b8b5cac21d95": {
@@ -1725,7 +1727,8 @@
    "author": "Дошка Miro",
    "text": "Ауст і Хадарай про неї не чули. Могли чути ми, до втрати пам'яті? Або просто вийобується",
    "created": 1796779697111,
-   "updated": 1796779696874
+   "updated": 1796833619756,
+   "deleted": true
   },
   "0afcd94c-4c43-49c3-90fb-8a17b91ca463": {
    "id": "0afcd94c-4c43-49c3-90fb-8a17b91ca463",
@@ -1861,7 +1864,8 @@
    "author": "Дошка Miro",
    "text": "Альтеа подруга",
    "created": 1796779696896,
-   "updated": 1796779696866
+   "updated": 1796833248635,
+   "deleted": true
   },
   "12c543bf-93f9-4127-8544-74dd2709b5fa": {
    "id": "12c543bf-93f9-4127-8544-74dd2709b5fa",
@@ -1965,7 +1969,8 @@
    "author": "Дошка Miro",
    "text": "Шо тут Варіс забув?",
    "created": 1796779697001,
-   "updated": 1796779696868
+   "updated": 1796834024340,
+   "deleted": true
   },
   "1ca87e38-024d-40ee-ba64-51db03baeb2d": {
    "id": "1ca87e38-024d-40ee-ba64-51db03baeb2d",
@@ -2102,6 +2107,14 @@
    "text": "Може бути хтось інший?",
    "created": 1796779696934,
    "updated": 1796779696868
+  },
+  "306a311f-d038-4ede-9076-0a72a3035b81": {
+   "id": "306a311f-d038-4ede-9076-0a72a3035b81",
+   "targetId": "2de42f93-efb7-4fcc-a7cb-f5817a7d9ef0",
+   "author": "Кітіна",
+   "text": "Дав дєнєг і сукню. Спс",
+   "created": 1796833924967,
+   "updated": 1796833924967
   },
   "314609a4-2913-4f81-bf24-54a4fa6cbf28": {
    "id": "314609a4-2913-4f81-bf24-54a4fa6cbf28",
@@ -2365,7 +2378,8 @@
    "author": "Дошка Miro",
    "text": "Бібліотека? Офелія? Бірель?",
    "created": 1796779697211,
-   "updated": 1796779696879
+   "updated": 1796833827570,
+   "deleted": true
   },
   "4994eff9-e13f-44a2-9ccd-1a8b2de2bd4a": {
    "id": "4994eff9-e13f-44a2-9ccd-1a8b2de2bd4a",
@@ -2549,7 +2563,8 @@
    "author": "Дошка Miro",
    "text": "Браслет бабусі, знайдений на першій локації, камені біля входу в печеру Вогняної",
    "created": 1796779697212,
-   "updated": 1796779696879
+   "updated": 1796833825083,
+   "deleted": true
   },
   "5c436391-7077-40d5-9455-77a482cb7996": {
    "id": "5c436391-7077-40d5-9455-77a482cb7996",
@@ -2653,7 +2668,8 @@
    "author": "Дошка Miro",
    "text": "могла перетворитися саме перед нами, аби файту не було АБО щоб ми засцяли заходити, бо ми правильні і Хадарай не дозволяв",
    "created": 1796779697042,
-   "updated": 1796779696870
+   "updated": 1796834625862,
+   "deleted": true
   },
   "674ef758-15a9-43f5-80c4-670d02cdc1de": {
    "id": "674ef758-15a9-43f5-80c4-670d02cdc1de",
@@ -2742,6 +2758,14 @@
    "text": "Якщо вбила через наш ритуал - може полюватиме і на нас?",
    "created": 1796779697174,
    "updated": 1796779696877
+  },
+  "6bf3ba8e-d76a-461a-92f4-b0f355ccc9f0": {
+   "id": "6bf3ba8e-d76a-461a-92f4-b0f355ccc9f0",
+   "targetId": "7b701550-189d-4d90-8341-bc9660034b4a",
+   "author": "Кітіна",
+   "text": "Добре танцює чечітку. Дивно п'є з чашок",
+   "created": 1796833495652,
+   "updated": 1796833495652
   },
   "6d5ed6aa-b1c3-4c28-8fed-5fcab4537d69": {
    "id": "6d5ed6aa-b1c3-4c28-8fed-5fcab4537d69",
@@ -3205,7 +3229,8 @@
    "author": "Дошка Miro",
    "text": "Людина. Зброярка, сестра Альтеа",
    "created": 1796779696892,
-   "updated": 1796779696866
+   "updated": 1796833237880,
+   "deleted": true
   },
   "9c0a200e-b745-494c-b8dd-aaa01a8b42af": {
    "id": "9c0a200e-b745-494c-b8dd-aaa01a8b42af",
@@ -3253,7 +3278,8 @@
    "author": "Дошка Miro",
    "text": "Яких бля?",
    "created": 1796779697065,
-   "updated": 1796779696871
+   "updated": 1796834138978,
+   "deleted": true
   },
   "a035ef31-0e5b-434e-a708-12b7b0ef16f5": {
    "id": "a035ef31-0e5b-434e-a708-12b7b0ef16f5",
@@ -3309,7 +3335,8 @@
    "author": "Дошка Miro",
    "text": "Контракт не вбивати нас, а зробити перехід або неможливим, або максимально болючим",
    "created": 1796779696999,
-   "updated": 1796779696868
+   "updated": 1796834029601,
+   "deleted": true
   },
   "a716a231-e269-4fa4-a63f-75f8d9fe8cb9": {
    "id": "a716a231-e269-4fa4-a63f-75f8d9fe8cb9",
@@ -3519,6 +3546,14 @@
    "created": 1796779697143,
    "updated": 1796779696876
   },
+  "b94946aa-bd33-4cca-8f53-f3035e70be89": {
+   "id": "b94946aa-bd33-4cca-8f53-f3035e70be89",
+   "targetId": "b591093c-f949-4418-85e9-26f4a37cdaf5",
+   "author": "Кітіна",
+   "text": "Ванни у церкві не вивчав. Жаль",
+   "created": 1796833391728,
+   "updated": 1796833391728
+  },
   "ba1382c4-9670-4447-aa13-d5aff5cda9c6": {
    "id": "ba1382c4-9670-4447-aa13-d5aff5cda9c6",
    "targetId": "d6eb5746-19fd-4bd1-8da7-ff67021df78a",
@@ -3669,7 +3704,8 @@
    "author": "Дошка Miro",
    "text": "Богиня Ауста - Квітка. Очевидно",
    "created": 1796779697132,
-   "updated": 1796779696874
+   "updated": 1796833627673,
+   "deleted": true
   },
   "c35cbf6a-f03f-49a0-81d5-6813443c54a0": {
    "id": "c35cbf6a-f03f-49a0-81d5-6813443c54a0",
@@ -3837,7 +3873,8 @@
    "author": "Дошка Miro",
    "text": "В підземному храмі Еревана Елісира",
    "created": 1796779697114,
-   "updated": 1796779696874
+   "updated": 1796833545687,
+   "deleted": true
   },
   "d1fbdf76-1d74-4816-817f-6be3980fd921": {
    "id": "d1fbdf76-1d74-4816-817f-6be3980fd921",
@@ -4416,6 +4453,20 @@
    "label": "виховував (не батько)",
    "updated": 1796779696879
   },
+  "20e57c0b-3ea6-426f-9fbc-da733a68bf53": {
+   "id": "20e57c0b-3ea6-426f-9fbc-da733a68bf53",
+   "fromId": "d6ce0250-d284-4249-aa1d-be6ac054d5ec",
+   "toId": "580b7286-260b-48fe-b378-7b220f744396",
+   "label": "мати",
+   "updated": 1796832798305
+  },
+  "2320608d-8707-4549-95ce-66d90376c5c9": {
+   "id": "2320608d-8707-4549-95ce-66d90376c5c9",
+   "fromId": "fae4f7c0-3fd5-4526-bb67-43913ed36710",
+   "toId": "d6eb5746-19fd-4bd1-8da7-ff67021df78a",
+   "label": "начальник",
+   "updated": 1796833449974
+  },
   "27671bb9-d2cd-497e-bcfb-c090a23273f0": {
    "id": "27671bb9-d2cd-497e-bcfb-c090a23273f0",
    "fromId": "2bc8f575-96b4-4ef6-a163-ef5de7e5b5e2",
@@ -4430,12 +4481,47 @@
    "label": "зв'язок?",
    "updated": 1796779696879
   },
+  "32c278de-9c49-450b-bdc7-e254b0383b7b": {
+   "id": "32c278de-9c49-450b-bdc7-e254b0383b7b",
+   "fromId": "88698026-a7b0-4faf-b966-26555124bc06",
+   "toId": "c1138c51-50bb-46e6-8740-85aed4c7f5ae",
+   "label": "син",
+   "updated": 1796832679674
+  },
+  "43480cb0-cf43-43d8-8e54-913a3900b09d": {
+   "id": "43480cb0-cf43-43d8-8e54-913a3900b09d",
+   "fromId": "6b8f19df-e077-490d-a22f-8f346d6499fc",
+   "toId": "14792385-1474-4a61-a6c3-1f7d5a93fc57",
+   "label": "колега",
+   "updated": 1796832836370
+  },
+  "4464d56a-9aea-43f2-aba3-30a7e4f65a9c": {
+   "id": "4464d56a-9aea-43f2-aba3-30a7e4f65a9c",
+   "fromId": "6b8f19df-e077-490d-a22f-8f346d6499fc",
+   "toId": "9339594a-aba0-4a17-b264-bbeb3f218f21",
+   "label": "колега",
+   "updated": 1796832844003
+  },
+  "4bcdfa32-5e48-4dfc-9eca-bb877c24827c": {
+   "id": "4bcdfa32-5e48-4dfc-9eca-bb877c24827c",
+   "fromId": "f99ce94d-1e3f-4e42-93dd-9311d0400cc9",
+   "toId": "8c5e0ddb-4858-400f-b1f8-ccb3dd867fc6",
+   "label": "дружина",
+   "updated": 1796832589471
+  },
   "4d10e6fd-93f0-461a-b398-9c4540a57358": {
    "id": "4d10e6fd-93f0-461a-b398-9c4540a57358",
    "fromId": "0411d3b5-18a4-4a92-8f47-b29b95496052",
    "toId": "5a85eb26-4ff0-4365-84d8-6b4cb463f031",
    "label": "сестра",
    "updated": 1796779696879
+  },
+  "537a6c0f-0e8f-4b71-89ea-33709c0863cb": {
+   "id": "537a6c0f-0e8f-4b71-89ea-33709c0863cb",
+   "fromId": "88698026-a7b0-4faf-b966-26555124bc06",
+   "toId": "2fcc855c-1ef1-45fc-8bac-27276d5e8032",
+   "label": "брат",
+   "updated": 1796832664977
   },
   "57adc583-891d-404a-8207-033895f69e1d": {
    "id": "57adc583-891d-404a-8207-033895f69e1d",
@@ -4450,6 +4536,20 @@
    "toId": "5267a1a2-f5b0-47b1-9de8-21c3741a623a",
    "label": "заступник",
    "updated": 1796779696879
+  },
+  "6bd3fa58-52b6-429c-b249-55ffe3fe8d70": {
+   "id": "6bd3fa58-52b6-429c-b249-55ffe3fe8d70",
+   "fromId": "14792385-1474-4a61-a6c3-1f7d5a93fc57",
+   "toId": "ae146d6a-5ca1-4b4d-a7b5-fe885d4fa579",
+   "label": "подруга",
+   "updated": 1796832759155
+  },
+  "7b64dda4-f1d2-41a4-8d18-1227c13c2fd5": {
+   "id": "7b64dda4-f1d2-41a4-8d18-1227c13c2fd5",
+   "fromId": "6b8f19df-e077-490d-a22f-8f346d6499fc",
+   "toId": "6530eaac-3adf-43b9-848b-f39d7901b3ed",
+   "label": "колега",
+   "updated": 1796832854061
   },
   "7c3861ee-67f2-4bb3-8fe0-c4268ce1e2ca": {
    "id": "7c3861ee-67f2-4bb3-8fe0-c4268ce1e2ca",
@@ -4473,6 +4573,20 @@
    "updated": 1796778630090,
    "deleted": true
   },
+  "8ce0d30e-1596-43cf-bdd4-7452a204b84a": {
+   "id": "8ce0d30e-1596-43cf-bdd4-7452a204b84a",
+   "fromId": "d6ce0250-d284-4249-aa1d-be6ac054d5ec",
+   "toId": "88027b1d-11c1-4a25-a9d7-3d9b4cc48271",
+   "label": "мати",
+   "updated": 1796832788684
+  },
+  "9575fcc6-b445-4c69-9e13-12ae2d800a64": {
+   "id": "9575fcc6-b445-4c69-9e13-12ae2d800a64",
+   "fromId": "2fcc855c-1ef1-45fc-8bac-27276d5e8032",
+   "toId": "c1138c51-50bb-46e6-8740-85aed4c7f5ae",
+   "label": "дочка",
+   "updated": 1796832727240
+  },
   "a22f412c-3ab1-4ba9-b304-4cc6704092fb": {
    "id": "a22f412c-3ab1-4ba9-b304-4cc6704092fb",
    "fromId": "2144c4d1-4eed-4b77-aeb2-63770d194b97",
@@ -4480,12 +4594,26 @@
    "label": "розшукує як крадійку",
    "updated": 1796779696879
   },
+  "a80a0942-1327-43f4-9ef8-ac9b596dfbc3": {
+   "id": "a80a0942-1327-43f4-9ef8-ac9b596dfbc3",
+   "fromId": "032deaa4-dccc-4499-afd3-371196dc958a",
+   "toId": "3fd073a6-ae2d-41e5-8541-9fbf4066aa8b",
+   "label": "наставник",
+   "updated": 1796832546833
+  },
   "a984e51b-d30f-4c00-8c3d-e45a3be97aec": {
    "id": "a984e51b-d30f-4c00-8c3d-e45a3be97aec",
    "fromId": "2bc8f575-96b4-4ef6-a163-ef5de7e5b5e2",
    "toId": "b31e0ef4-9a3f-40ba-b098-d781710b75fc",
    "label": "сестра",
    "updated": 1796779696879
+  },
+  "ab7da8b1-e705-40dd-af0f-f70e76fc4600": {
+   "id": "ab7da8b1-e705-40dd-af0f-f70e76fc4600",
+   "fromId": "580b7286-260b-48fe-b378-7b220f744396",
+   "toId": "88027b1d-11c1-4a25-a9d7-3d9b4cc48271",
+   "label": "сестра",
+   "updated": 1796832870656
   },
   "b085dbe3-83ec-49dd-b98c-5e6e8cc1d12d": {
    "id": "b085dbe3-83ec-49dd-b98c-5e6e8cc1d12d",
@@ -4500,6 +4628,13 @@
    "toId": "032deaa4-dccc-4499-afd3-371196dc958a",
    "label": "вбила",
    "updated": 1796779696879
+  },
+  "bffa8c07-9214-45c7-a417-6276049e9c86": {
+   "id": "bffa8c07-9214-45c7-a417-6276049e9c86",
+   "fromId": "ae146d6a-5ca1-4b4d-a7b5-fe885d4fa579",
+   "toId": "316f0590-6a2a-42b7-a496-316625dbc469",
+   "label": "дружина",
+   "updated": 1796832927049
   },
   "ca6fa448-ad3a-4f3a-b8c8-1448e4782eee": {
    "id": "ca6fa448-ad3a-4f3a-b8c8-1448e4782eee",
@@ -4530,6 +4665,27 @@
    "toId": "b31e0ef4-9a3f-40ba-b098-d781710b75fc",
    "label": "подруга",
    "updated": 1796779696879
+  },
+  "dba6deb9-a948-4e26-9169-0d5a662913e0": {
+   "id": "dba6deb9-a948-4e26-9169-0d5a662913e0",
+   "fromId": "d3907cc0-9c34-4fff-b3ca-a09bf059c4ad",
+   "toId": "14792385-1474-4a61-a6c3-1f7d5a93fc57",
+   "label": "подруга",
+   "updated": 1796832496769
+  },
+  "e77504f4-494f-44c3-b238-6c022d134554": {
+   "id": "e77504f4-494f-44c3-b238-6c022d134554",
+   "fromId": "d3907cc0-9c34-4fff-b3ca-a09bf059c4ad",
+   "toId": "6530eaac-3adf-43b9-848b-f39d7901b3ed",
+   "label": "подруга",
+   "updated": 1796832508666
+  },
+  "f328a557-2b33-4372-9b3d-10c1e96e99c6": {
+   "id": "f328a557-2b33-4372-9b3d-10c1e96e99c6",
+   "fromId": "821f2e40-b0a5-4cb7-b8bf-93470fd2b476",
+   "toId": "5267a1a2-f5b0-47b1-9de8-21c3741a623a",
+   "label": "заступник",
+   "updated": 1796832981387
   }
  }
 }
