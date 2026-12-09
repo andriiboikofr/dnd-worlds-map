@@ -14,11 +14,29 @@
    "updated": 1796780893000,
    "deleted": true
   },
+  "5acec70d-2137-468a-b230-2769257121ed": {
+   "id": "5acec70d-2137-468a-b230-2769257121ed",
+   "name": "Альт1",
+   "created": 1796776736270,
+   "updated": 1796776736270
+  },
   "c4467b02-ec21-4119-b6cb-ac17180b39d1": {
    "id": "c4467b02-ec21-4119-b6cb-ac17180b39d1",
    "name": "Вимір 1 (з Miro)",
    "created": 1796779693203,
    "updated": 1796779693203
+  },
+  "c866ca49-7432-47b9-b2bf-65a8d1441e48": {
+   "id": "c866ca49-7432-47b9-b2bf-65a8d1441e48",
+   "name": "Альт3",
+   "created": 1796777993359,
+   "updated": 1796777993359
+  },
+  "feb45e8b-4daa-4268-b8be-dd80f4a7f6fe": {
+   "id": "feb45e8b-4daa-4268-b8be-dd80f4a7f6fe",
+   "name": "Альт2",
+   "created": 1796777432457,
+   "updated": 1796777432457
   }
  },
  "characters": {
@@ -353,6 +371,14 @@
    "updated": 1796779696865,
    "portrait": "a0077211ae4589c7f686eb5a4cb2c4a5aebb1146"
   },
+  "7e8e89f9-4124-46d0-8eef-81dfb11c5f84": {
+   "id": "7e8e89f9-4124-46d0-8eef-81dfb11c5f84",
+   "name": "Кристина",
+   "description": "",
+   "tags": [],
+   "fields": [],
+   "updated": 1796776828717
+  },
   "81b464e8-b0b1-4fd8-ac69-05a863009398": {
    "id": "81b464e8-b0b1-4fd8-ac69-05a863009398",
    "name": "Свята",
@@ -380,6 +406,15 @@
    "fields": [],
    "updated": 1796779696876,
    "portrait": "58d6ffd620c587d156adceaaa4092cef7310ab3f"
+  },
+  "862be2a8-24e7-421a-851b-e97e45fe62d1": {
+   "id": "862be2a8-24e7-421a-851b-e97e45fe62d1",
+   "name": "Есдес",
+   "description": "",
+   "tags": [],
+   "fields": [],
+   "updated": 1796778955852,
+   "deleted": true
   },
   "8750c2cc-8db1-4899-aa7e-31be897aef9e": {
    "id": "8750c2cc-8db1-4899-aa7e-31be897aef9e",
@@ -436,6 +471,14 @@
    "fields": [],
    "updated": 1796779696867,
    "portrait": "e57928bdb1d3e216daa05dab1282d7c9f631252d"
+  },
+  "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee": {
+   "id": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "name": "Квіласі",
+   "description": "",
+   "tags": [],
+   "fields": [],
+   "updated": 1796777055409
   },
   "b383a1b2-27ca-4391-9501-59de397c158a": {
    "id": "b383a1b2-27ca-4391-9501-59de397c158a",
@@ -838,6 +881,16 @@
    "updated": 1796778036081,
    "portrait": "ddf5864f39661b26a5b5316828f6305d9f0e98ac"
   },
+  "40e2a370-957f-4194-b2fc-4ec085791319": {
+   "id": "40e2a370-957f-4194-b2fc-4ec085791319",
+   "characterId": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "dimensionId": "feb45e8b-4daa-4268-b8be-dd80f4a7f6fe",
+   "description": "",
+   "tags": [],
+   "fields": [],
+   "name": "Капітоліна",
+   "updated": 1796777454938
+  },
   "477bfa99-fed0-4e1a-ab44-f0049310c03c": {
    "id": "477bfa99-fed0-4e1a-ab44-f0049310c03c",
    "characterId": "9a8414c2-3f9a-40c9-bf50-1f245c33feb8",
@@ -852,6 +905,16 @@
    ],
    "updated": 1796779696866,
    "portrait": "77e0d2f33fcbdf6ed90463f0139925503ae6e04c"
+  },
+  "47f90fb1-470b-478c-bad7-394fe0a4c1cf": {
+   "id": "47f90fb1-470b-478c-bad7-394fe0a4c1cf",
+   "characterId": "862be2a8-24e7-421a-851b-e97e45fe62d1",
+   "dimensionId": "c866ca49-7432-47b9-b2bf-65a8d1441e48",
+   "description": "",
+   "tags": [],
+   "fields": [],
+   "updated": 1796778899034,
+   "deleted": true
   },
   "498a8402-ed2d-4e86-9d87-e56dd1549c7c": {
    "id": "498a8402-ed2d-4e86-9d87-e56dd1549c7c",
@@ -877,6 +940,16 @@
    ],
    "updated": 1796779696875,
    "portrait": "fd4fae8bb1417c294cfa8323068b6787bcf9a58b"
+  },
+  "520fc111-49ea-41ae-b4ed-fde8f78cfeb9": {
+   "id": "520fc111-49ea-41ae-b4ed-fde8f78cfeb9",
+   "characterId": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "dimensionId": "5acec70d-2137-468a-b230-2769257121ed",
+   "description": "",
+   "tags": [],
+   "fields": [],
+   "name": "Кассандра",
+   "updated": 1796777055409
   },
   "5267a1a2-f5b0-47b1-9de8-21c3741a623a": {
    "id": "5267a1a2-f5b0-47b1-9de8-21c3741a623a",
@@ -955,6 +1028,21 @@
    "updated": 1796779696867,
    "portrait": "3488a8d471f3b162a37bc54eec504386dd23d198"
   },
+  "635560f8-9048-4a0d-8ba8-9b3ca701fe98": {
+   "id": "635560f8-9048-4a0d-8ba8-9b3ca701fe98",
+   "characterId": "7e8e89f9-4124-46d0-8eef-81dfb11c5f84",
+   "dimensionId": "c866ca49-7432-47b9-b2bf-65a8d1441e48",
+   "description": "",
+   "tags": [],
+   "fields": [
+    {
+     "label": "",
+     "value": ""
+    }
+   ],
+   "name": "Каріна",
+   "updated": 1796778382449
+  },
   "6530eaac-3adf-43b9-848b-f39d7901b3ed": {
    "id": "6530eaac-3adf-43b9-848b-f39d7901b3ed",
    "characterId": "63bcacb7-7d0f-49af-b7a8-37db376f7fad",
@@ -996,6 +1084,24 @@
    "fields": [],
    "updated": 1796779696870,
    "portrait": "398bce253e3f34ee20b5331f12a5c1128341e2f0"
+  },
+  "7a60db15-db88-4eca-9204-cab687318e88": {
+   "id": "7a60db15-db88-4eca-9204-cab687318e88",
+   "characterId": "7e8e89f9-4124-46d0-8eef-81dfb11c5f84",
+   "dimensionId": "5acec70d-2137-468a-b230-2769257121ed",
+   "description": "",
+   "tags": [
+    "ГГ",
+    "піздата"
+   ],
+   "fields": [
+    {
+     "label": "шо це",
+     "value": "таке"
+    }
+   ],
+   "name": "Кітіна",
+   "updated": 1796777109846
   },
   "7cb07c22-23a9-4bd6-9d58-6e723c272ad2": {
    "id": "7cb07c22-23a9-4bd6-9d58-6e723c272ad2",
@@ -4359,6 +4465,14 @@
    "label": "брат",
    "updated": 1796779696879
   },
+  "88610e40-3f83-4081-b2a8-53465427e923": {
+   "id": "88610e40-3f83-4081-b2a8-53465427e923",
+   "fromId": "7e8e89f9-4124-46d0-8eef-81dfb11c5f84",
+   "toId": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "label": "коханка",
+   "updated": 1796778630090,
+   "deleted": true
+  },
   "a22f412c-3ab1-4ba9-b304-4cc6704092fb": {
    "id": "a22f412c-3ab1-4ba9-b304-4cc6704092fb",
    "fromId": "2144c4d1-4eed-4b77-aeb2-63770d194b97",
@@ -4379,6 +4493,22 @@
    "toId": "032deaa4-dccc-4499-afd3-371196dc958a",
    "label": "вбила",
    "updated": 1796779696879
+  },
+  "ca6fa448-ad3a-4f3a-b8c8-1448e4782eee": {
+   "id": "ca6fa448-ad3a-4f3a-b8c8-1448e4782eee",
+   "fromId": "7e8e89f9-4124-46d0-8eef-81dfb11c5f84",
+   "toId": "b10f77cb-cd4f-425c-ac1e-aaafbcce3bee",
+   "label": "коханка",
+   "updated": 1796777088703,
+   "deleted": true
+  },
+  "ceec804e-5e3d-4ee9-bd52-9fbe787dbce6": {
+   "id": "ceec804e-5e3d-4ee9-bd52-9fbe787dbce6",
+   "fromId": "635560f8-9048-4a0d-8ba8-9b3ca701fe98",
+   "toId": "47f90fb1-470b-478c-bad7-394fe0a4c1cf",
+   "label": "сестра",
+   "updated": 1796778629180,
+   "deleted": true
   },
   "db03866c-d382-44d0-a4f6-1e80eea27f07": {
    "id": "db03866c-d382-44d0-a4f6-1e80eea27f07",

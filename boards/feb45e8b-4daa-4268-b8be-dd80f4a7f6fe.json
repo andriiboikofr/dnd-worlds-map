@@ -1,0 +1,80 @@
+{
+ "elements": [
+  {
+   "id": "63RmrMt36AIa8edyOLksM",
+   "type": "ellipse",
+   "x": 417,
+   "y": 254,
+   "width": 120,
+   "height": 120,
+   "angle": 0,
+   "strokeColor": "#343a40",
+   "backgroundColor": "#ffec99",
+   "fillStyle": "cross-hatch",
+   "strokeWidth": 2,
+   "strokeStyle": "dashed",
+   "roughness": 2,
+   "opacity": 100,
+   "groupIds": [
+    "872fff7e-0f2a-4ef0-8d29-c156e982d9f1"
+   ],
+   "frameId": null,
+   "index": "a0",
+   "roundness": null,
+   "seed": 121024160,
+   "version": 12,
+   "versionNonce": 801704800,
+   "isDeleted": false,
+   "boundElements": null,
+   "updated": 1796777474022,
+   "link": null,
+   "locked": false,
+   "customData": {
+    "variantId": "40e2a370-957f-4194-b2fc-4ec085791319"
+   }
+  },
+  {
+   "id": "vxJ126_lLM4mHSJDeb74e",
+   "type": "text",
+   "x": 426.99002838134766,
+   "y": 406,
+   "width": 100.01994323730469,
+   "height": 27,
+   "angle": 0,
+   "strokeColor": "#343a40",
+   "backgroundColor": "#ffec99",
+   "fillStyle": "cross-hatch",
+   "strokeWidth": 2,
+   "strokeStyle": "dashed",
+   "roughness": 2,
+   "opacity": 100,
+   "groupIds": [
+    "872fff7e-0f2a-4ef0-8d29-c156e982d9f1"
+   ],
+   "frameId": null,
+   "index": "a1",
+   "roundness": null,
+   "seed": 1437063840,
+   "version": 13,
+   "versionNonce": 491822944,
+   "isDeleted": false,
+   "boundElements": null,
+   "updated": 1796777474022,
+   "link": null,
+   "locked": false,
+   "customData": {
+    "variantId": "40e2a370-957f-4194-b2fc-4ec085791319",
+    "role": "name"
+   },
+   "text": "Капітоліна",
+   "fontSize": 20,
+   "fontFamily": 6,
+   "textAlign": "left",
+   "verticalAlign": "top",
+   "containerId": null,
+   "originalText": "Капітоліна",
+   "autoResize": true,
+   "lineHeight": 1.35
+  }
+ ]
+}
