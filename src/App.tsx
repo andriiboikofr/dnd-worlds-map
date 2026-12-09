@@ -27,6 +27,15 @@ export function App({ invited }: { invited: boolean }) {
   const [notice, setNotice] = useState('')
   const [rev, setRev] = useState(0) // bumped to reload the board from storage
   const focus = useRef<string | undefined>(undefined)
+  // Collapsed sidebars leave the whole width to the board; remembered per browser.
+  const [hidden, setHidden] = useState<{ left?: boolean; right?: boolean }>(() => JSON.parse(localStorage.getItem('hidden') ?? '{}'))
+  const toggle = (side: 'left' | 'right') => setHidden((h) => ({ ...h, [side]: !h[side] }))
+  useEffect(() => localStorage.setItem('hidden', JSON.stringify(hidden)), [hidden])
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') ?? '')
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme // styles.css keys each theme's look off this
+    localStorage.setItem('theme', theme)
+  }, [theme])
   const zipInput = useRef<HTMLInputElement>(null)
 
   const selectedVariant = api?.getSceneElements().find((e) => selected.includes(e.id) && variantOf(e))
@@ -116,6 +125,10 @@ export function App({ invited }: { invited: boolean }) {
             <button onClick={() => zipInput.current?.click()}>Імпортувати кампанію (.zip)</button>
             <button disabled={!api} onClick={() => setModal('miro')}>Імпорт із Miro…</button>
             <button onClick={() => setModal('settings')}>Налаштування / запрошення</button>
+            <span className="menu-label">Тема</span>
+            {[['', 'Стандартна'], ['kristina', 'Кристина'], ['kvitochka', 'Квіточка']].map(([id, name]) => (
+              <button key={id} aria-pressed={theme === id} onClick={() => setTheme(id)}>{theme === id ? '✓ ' : '\u2003 '}{name}</button>
+            ))}
             {active && (
               <button className="danger" onClick={() => {
                 if (confirm(`Видалити вимір «${active.name}» і його дошку для всіх?`)) { remove('dimensions', active.id); setActiveId('') }
@@ -132,12 +145,23 @@ export function App({ invited }: { invited: boolean }) {
 
       {active ? (
         <main>
-          <CharacterList activeDimension={active.id} onJump={jump} />
+          {!hidden.left && <CharacterList activeDimension={active.id} onJump={jump} />}
           <section className="canvas">
             <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected}
               topRight={<button className="primary" onClick={() => setModal('new')}>＋ Персонаж</button>} />
+            <button className="handle left" aria-expanded={!hidden.left} onClick={() => toggle('left')}
+              title={hidden.left ? 'Показати список персонажів' : 'Сховати список персонажів'}
+              aria-label={hidden.left ? 'Показати список персонажів' : 'Сховати список персонажів'}>
+              {hidden.left ? '›' : '‹'}
+            </button>
+            {/* Highlighted while a character is selected but its profile is tucked away. */}
+            <button className={`handle right ${hidden.right && variantId ? 'has' : ''}`} aria-expanded={!hidden.right} onClick={() => toggle('right')}
+              title={hidden.right ? 'Показати профіль персонажа' : 'Сховати профіль персонажа'}
+              aria-label={hidden.right ? 'Показати профіль персонажа' : 'Сховати профіль персонажа'}>
+              {hidden.right ? '‹' : '›'}
+            </button>
           </section>
-          {variantId && api ? (
+          {hidden.right ? null : variantId && api ? (
             <ProfilePanel key={variantId} variantId={variantId} onJump={jump} onUnlink={() => unlinkVariant(api, variantId)} />
           ) : (
             <aside className="side right">

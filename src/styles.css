@@ -1,11 +1,23 @@
-:root { --line: #dee2e6; --muted: #6b7280; --accent: #5b4bd6; --bg: #f8f9fa; font: 14px/1.4 system-ui, sans-serif; color: #1e1e1e; }
+/* --backdrop shows in the gaps between the floating cards; --card is the cards' own colour. */
+:root { --line: #dee2e6; --muted: #6b7280; --accent: #5b4bd6; --bg: #f8f9fa; --backdrop: #d7d2f6; --card: #fff; font: 14px/1.4 system-ui, sans-serif; color: #1e1e1e; }
 * { box-sizing: border-box; }
 html, body, #root, .app { height: 100%; margin: 0; }
-.app { display: flex; flex-direction: column; }
-header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px 1fr 320px; }
+.app { display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--backdrop); }
+/* Top bar, sidebars and board are rounded cards with a soft shadow, like Excalidraw's own toolbars. */
+:is(header, .side, .canvas, main.empty) { border-radius: 12px; background: var(--card); box-shadow: 0 0 1px #0000004d, 0 0 3px #00000014, 0 7px 14px #0000000d; }
+header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; }
+main { flex: 1; min-height: 0; display: flex; gap: 8px; }
 main.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-.canvas { position: relative; min-width: 0; }
+.canvas { position: relative; flex: 1; min-width: 0; overflow: hidden; isolation: isolate; }
+/* Sidebar handles float on the board's edges, inside the margin Excalidraw leaves free. */
+/* Dots behind the transparent canvas; Board.tsx moves and scales them with the view so panning is easy to follow. */
+.board { height: 100%; --dot: #c3c8d2; }
+.board .excalidraw { background: var(--default-bg-color) radial-gradient(circle, var(--dot) 1.2px, transparent 1.8px) var(--dots-x, 0) var(--dots-y, 0) / var(--dots-size, 24px) var(--dots-size, 24px); }
+.board .excalidraw.theme--dark { --dot: #3f3f46; }
+.handle { position: absolute; top: 50%; z-index: 3; width: 13px; height: 64px; padding: 0; transform: translateY(-50%); line-height: 1; }
+.handle.left { left: 0; border-left: 0; border-radius: 0 8px 8px 0; }
+.handle.right { right: 0; border-right: 0; border-radius: 8px 0 0 8px; }
+.handle.has { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 button, input, select, textarea { font: inherit; }
 button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
@@ -26,7 +38,7 @@ p { margin: 4px 0; }
 
 .tabs { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; }
 .tab { white-space: nowrap; border-color: transparent; background: none; }
-.tab.on { background: #fff; border-color: var(--line); font-weight: 600; }
+.tab.on { background: var(--bg); border-color: var(--line); font-weight: 600; }
 .notice { color: var(--muted); font-size: 12px; max-width: 40ch; }
 .menu { position: relative; }
 .menu summary { list-style: none; cursor: pointer; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
@@ -34,12 +46,13 @@ p { margin: 4px 0; }
 .menu > div { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; width: 230px; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px #0002; }
 .menu > div button { border: 0; text-align: left; }
 .menu > div button:hover:not(:disabled) { background: var(--bg); }
+.menu-label { padding: 6px 10px 2px; border-top: 1px solid var(--line); margin-top: 4px; font-size: 12px; color: var(--muted); }
 
-.side { display: flex; flex-direction: column; gap: 6px; padding: 10px; overflow-y: auto; background: var(--bg); }
+.side { display: flex; flex-direction: column; gap: 6px; padding: 10px; overflow-y: auto; }
 /* The panel scrolls instead of squashing its text boxes. */
 .side > * { flex-shrink: 0; }
-.side.left { border-right: 1px solid var(--line); }
-.side.right { border-left: 1px solid var(--line); }
+.side.left { flex: 0 0 230px; }
+.side.right { flex: 0 0 320px; }
 .row { display: flex; align-items: center; gap: 6px; }
 .row.end { justify-content: flex-end; margin-top: 8px; }
 .grow { flex: 1; min-width: 0; }
@@ -64,3 +77,45 @@ p { margin: 4px 0; }
 .modal { display: flex; flex-direction: column; gap: 8px; width: min(420px, 92vw); max-height: 90vh; overflow-y: auto; padding: 16px; background: #fff; border-radius: 10px; box-shadow: 0 10px 40px #0004; }
 .modal.wide { width: min(560px, 92vw); }
 details > summary { cursor: pointer; }
+
+/* Themes: a picture tiled at 45° behind everything except the canvas.
+   One oversized rotated layer sits behind the whole app and shows in the gaps between the cards. */
+[data-theme]:not([data-theme='']) .app { isolation: isolate; }
+[data-theme]:not([data-theme='']) .app::before { content: ''; position: fixed; inset: -75%; z-index: -1; transform: rotate(45deg); background-size: 76px auto; }
+
+/* Theme «Кристина»: pink and white, with the horse. */
+[data-theme=kristina] { --line: #f7a8c4; --muted: #a8356a; --accent: #e64980; --bg: #fff0f6; --card: #fff7fa; color: #5c1a3a; }
+[data-theme=kristina] .board { --dot: #f1b3cb; }
+[data-theme=kristina] .app::before { background-color: #ffd6e7; background-image: url(./horse.png); }
+[data-theme=kristina] :is(label, .hint, small, h3) { color: #8c2257; }
+[data-theme=kristina] .chip.on { background: #ffdeeb; }
+[data-theme=kristina] button.danger { color: #c2255c; }
+[data-theme=kristina] .overlay { background: #c2255c66; }
+[data-theme=kristina] .modal { background: var(--card); }
+[data-theme=kristina] .excalidraw {
+  --color-primary: #e64980; --color-primary-hover: #d6336c; --color-primary-darker: #d6336c; --color-primary-darkest: #c2255c;
+  --color-primary-light: #ffdeeb; --color-primary-light-darker: #fcc2d7; --color-brand-hover: #d6336c; --color-brand-active: #c2255c;
+  --color-surface-primary-container: #ffdeeb; --color-on-primary-container: #7a1f4b; --color-on-surface: #5c1a3a;
+  --color-surface-low: #ffe3ee; --color-surface-mid: #fff0f6; --color-surface-high: #ffdeeb;
+  --color-selection: #e64980; --color-logo-text: #c2255c; --color-slider-track: #fcc2d7; --focus-highlight-color: #f783ac;
+  --button-gray-1: #ffdeeb; --button-gray-2: #fcc2d7; --button-gray-3: #faa2c1; --island-bg-color: #fffafc;
+}
+
+/* Theme «Квіточка»: yellow and black, with the little demon. */
+[data-theme=kvitochka] { --line: #1a1a1a; --muted: #4d4000; --accent: #1a1a1a; --bg: #fff3bf; --card: #fffdf2; color: #1a1a1a; }
+[data-theme=kvitochka] .board { --dot: #d6b100; }
+[data-theme=kvitochka] .app::before { background-color: #ffd43b; background-image: url(./luci.png); }
+[data-theme=kvitochka] :is(label, .hint, small, h3) { color: #1a1a1a; }
+[data-theme=kvitochka] :is(button.primary, .tab.on) { background: #1a1a1a; border-color: #1a1a1a; color: #ffd43b; }
+[data-theme=kvitochka] button:hover:not(:disabled) { box-shadow: 2px 2px 0 #1a1a1a; }
+[data-theme=kvitochka] .chip.on { background: #ffd43b; }
+[data-theme=kvitochka] .overlay { background: #000000b3; }
+[data-theme=kvitochka] :is(.modal, .menu > div) { background: var(--card); border: 2px solid #1a1a1a; box-shadow: 6px 6px 0 #ffd43b; }
+[data-theme=kvitochka] .excalidraw {
+  --color-primary: #1a1a1a; --color-primary-hover: #000; --color-primary-darker: #000; --color-primary-darkest: #000;
+  --color-primary-light: #ffe066; --color-primary-light-darker: #ffd43b; --color-brand-hover: #000; --color-brand-active: #000;
+  --color-surface-primary-container: #ffe066; --color-on-primary-container: #1a1a1a; --color-on-surface: #1a1a1a;
+  --color-surface-low: #fff3bf; --color-surface-mid: #fff9db; --color-surface-high: #ffec99;
+  --color-selection: #1a1a1a; --color-logo-text: #1a1a1a; --color-slider-track: #ffe066; --focus-highlight-color: #fab005;
+  --button-gray-1: #fff3bf; --button-gray-2: #ffe066; --button-gray-3: #ffd43b; --island-bg-color: #fffdf2;
+}

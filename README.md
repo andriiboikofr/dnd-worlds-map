@@ -40,10 +40,11 @@ Settings > Pages і виберіть Source: «GitHub Actions». Застосу�
 1. У Miro: профіль > Settings > Your apps > Create new app (не ставте позначку «Expire user
    authorization token»), дайте дозвіл `boards:read`, потім «Install app and get OAuth token»
    для команди, якій належать дошки.
-2. Експортуйте дошку (її id — це частина адреси після `/board/`):
+2. Експортуйте дошку. Скрипт сам запитає посилання на дошку й токен:
    ```sh
-   MIRO_TOKEN=<токен> node scripts/miro-export.mjs <boardId>
+   node scripts/miro-export.mjs
    ```
+   Або без запитань: `MIRO_TOKEN=<токен> node scripts/miro-export.mjs <посилання або id дошки>`.
 3. У застосунку створіть або відкрийте вимір, потім ☰ > Імпорт із Miro і виберіть теку,
    яку вивів скрипт.
 4. Перегляньте список знайдених персонажів (зображення з коротким текстом під ним) і підтвердьте.

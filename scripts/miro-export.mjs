@@ -2,16 +2,30 @@
 // Dumps one Miro board (items, connectors, original images) into a folder that the
 // app's "Import from Miro" reads. Plain Node 22+, no dependencies.
 //
-//   MIRO_TOKEN=xxxx node scripts/miro-export.mjs <boardId> [outDir]
+//   node miro-export.mjs
 //
-// boardId is the part of the board URL after /board/, e.g. uXjVOfjkmAk=
+// It asks for the board's address and the access token. Developers can skip the questions:
+//   MIRO_TOKEN=xxxx node scripts/miro-export.mjs <board address or id> [outDir]
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { createInterface } from 'node:readline/promises'
 
-const [boardId, outDir = path.join('miro-export', (boardId ?? '').replace(/[^\w-]/g, ''))] = process.argv.slice(2)
-const token = process.env.MIRO_TOKEN
+// Show a failure as one readable message instead of a stack trace.
+process.on('uncaughtException', (e) => {
+  console.error(`\nПомилка: ${e.message}`)
+  process.exit(1)
+})
+
+// One prompt session for both questions (two separate ones would lose typed-ahead or piped input).
+const rl = createInterface({ input: process.stdin, output: process.stdout })
+const boardArg = process.argv[2] || (await rl.question('Посилання на дошку Miro: ')).trim()
+// Accept the whole address (https://miro.com/app/board/uXjVO...=/) or just the id inside it.
+const boardId = decodeURIComponent(boardArg.match(/\/board\/([^/?#]+)/)?.[1] ?? boardArg)
+const token = process.env.MIRO_TOKEN || (await rl.question('Токен доступу Miro: ')).trim()
+rl.close()
+const outDir = process.argv[3] ?? path.join('miro-export', boardId.replace(/[^\w-]/g, ''))
 if (!boardId || !token) {
-  console.error('Використання: MIRO_TOKEN=<токен> node scripts/miro-export.mjs <boardId> [тека]')
+  console.error('Потрібні посилання на дошку та токен доступу.')
   process.exit(1)
 }
 
@@ -26,7 +40,14 @@ async function get(url, headers = auth) {
       await sleep(2 ** attempt * 1000) // rate limited: back off and retry
       continue
     }
-    if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}\n${(await res.text()).slice(0, 300)}`)
+    if (!res.ok) {
+      const hint = {
+        401: 'Miro не прийняв токен. Перевірте, чи скопійовано його повністю.',
+        403: 'Токен не має доступу. Застосунок Miro має мати дозвіл boards:read і бути встановленим у команді, де лежить дошка.',
+        404: 'Дошку не знайдено. Перевірте посилання і чи встановлено застосунок Miro в команді, де лежить дошка.',
+      }[res.status]
+      throw new Error(`${hint ?? ''}\n(${res.status} ${res.statusText}: ${url}\n${(await res.text()).slice(0, 300)})`.trim())
+    }
     return res
   }
 }

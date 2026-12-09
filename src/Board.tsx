@@ -23,8 +23,9 @@ type Props = {
 /** One dimension's canvas. Mounted fresh (via `key`) for every dimension and after every Sync. */
 export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) {
   const api = useRef<API | null>(null)
+  const wrap = useRef<HTMLDivElement>(null)
   const s = useRef({
-    loaded: false, announced: false, count: 0, saved: -1, sel: '', timer: 0,
+    loaded: false, announced: false, count: 0, saved: -1, sel: '', view: '', timer: 0,
     latest: null as null | { elements: readonly OrderedExcalidrawElement[]; appState: AppState; files: BinaryFiles },
   }).current
   const path = `boards/${dimensionId}.json`
@@ -44,7 +45,8 @@ export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) 
     s.loaded = true
     return {
       elements, files, scrollToContent: !view,
-      appState: { currentItemRoughness: 0, currentItemFontFamily: FONT_FAMILY.Nunito, ...view },
+      // Transparent, so the dotted background drawn behind the canvas (styles.css) shows through.
+      appState: { currentItemRoughness: 0, currentItemFontFamily: FONT_FAMILY.Nunito, viewBackgroundColor: 'transparent', ...view },
     }
   }, [])
 
@@ -92,6 +94,7 @@ export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) 
   }, [])
 
   return (
+    <div className="board" ref={wrap}>
     <Excalidraw
       initialData={load}
       excalidrawAPI={(a) => { api.current = a; onApi(a) }}
@@ -102,6 +105,18 @@ export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) 
       onChange={(elements, appState, files) => {
         if (!s.loaded) return
         s.latest = { elements, appState, files }
+        // Keep the background dots glued to the scene: same offset and scale as the canvas.
+        const zoom = appState.zoom.value
+        const view = `${appState.scrollX},${appState.scrollY},${zoom}`
+        if (view !== s.view && wrap.current) {
+          s.view = view
+          let step = 24
+          while (step * zoom < 16) step *= 2 // zoomed far out: thin the dots instead of letting them merge
+          const style = wrap.current.style
+          style.setProperty('--dots-size', `${step * zoom}px`)
+          style.setProperty('--dots-x', `${appState.scrollX * zoom}px`)
+          style.setProperty('--dots-y', `${appState.scrollY * zoom}px`)
+        }
         if (!s.announced) {
           s.announced = true
           if (focus) setTimeout(() => api.current && jumpTo(api.current, focus))
@@ -115,5 +130,6 @@ export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) 
         s.timer ||= window.setTimeout(save, 400)
       }}
     />
+    </div>
   )
 }
