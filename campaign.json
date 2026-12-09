@@ -621,6 +621,15 @@
    "portrait": "0066b8183e67c69786cb16d92045ec17c0aaf6be",
    "deleted": true
   },
+  "f336cbec-6cd2-4373-8eb4-6401c6a77b83": {
+   "id": "f336cbec-6cd2-4373-8eb4-6401c6a77b83",
+   "name": "Анжей",
+   "description": "",
+   "tags": [],
+   "fields": [],
+   "updated": 1796841060262,
+   "portrait": "e2e1a0d79104db8dd789d1aa099461dded4800c9"
+  },
   "f4313d90-8f89-47c7-b523-1c5e3c34e7f7": {
    "id": "f4313d90-8f89-47c7-b523-1c5e3c34e7f7",
    "name": "Теїрастра",
@@ -1284,6 +1293,16 @@
    "fields": [],
    "updated": 1796778036076,
    "portrait": "7432529ef33a1ea8194eec00f62dc8331e4ffb17"
+  },
+  "a90a0449-758d-47e2-b0a3-6fa05cf48a87": {
+   "id": "a90a0449-758d-47e2-b0a3-6fa05cf48a87",
+   "characterId": "f336cbec-6cd2-4373-8eb4-6401c6a77b83",
+   "dimensionId": "5acec70d-2137-468a-b230-2769257121ed",
+   "description": "",
+   "tags": [],
+   "fields": [],
+   "updated": 1796841060262,
+   "portrait": "e2e1a0d79104db8dd789d1aa099461dded4800c9"
   },
   "ab1e5867-76de-4880-81c3-5055ecb19cd1": {
    "id": "ab1e5867-76de-4880-81c3-5055ecb19cd1",
