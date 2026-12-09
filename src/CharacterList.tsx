@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { remove, useCampaign } from './store'
-import { live } from './types'
+import { live, searchForm } from './types'
 
 type Props = { activeDimension: string; onJump: (variantId: string) => void }
 
@@ -16,10 +16,10 @@ export function CharacterList({ activeDimension, onJump }: Props) {
     .sort((a, b) => a.ch.name.localeCompare(b.ch.name))
   const tagsOf = (r: (typeof rows)[number]) => [...r.ch.tags, ...r.vs.flatMap((v) => v.tags)]
   const allTags = [...new Set(rows.flatMap(tagsOf))].sort()
-  const q = query.trim().toLowerCase()
-  const shown = rows.filter(
-    (r) => (!tag || tagsOf(r).includes(tag)) && (!q || [r.ch.name, ...r.vs.map((v) => v.name ?? '')].some((n) => n.toLowerCase().includes(q))),
-  )
+  // any of a character's names counts: the general one and each dimension's own
+  const q = searchForm(query)
+  const hit = (n?: string) => !!n && searchForm(n).includes(q)
+  const shown = rows.filter((r) => (!tag || tagsOf(r).includes(tag)) && (!q || hit(r.ch.name) || r.vs.some((v) => hit(v.name))))
 
   return (
     <aside className="side left">
@@ -40,6 +40,9 @@ export function CharacterList({ activeDimension, onJump }: Props) {
                 <button className="link" title="Видалити цього_цю персонажа_ку всюди"
                   onClick={() => confirm(`Видалити «${ch.name}» повністю?`) && remove('characters', ch.id)}>✕</button>
               )}
+              {q && !hit(ch.name) && vs.filter((v) => hit(v.name)).map((v) => (
+                <small key={v.id} className="alias">знайдено як «{v.name}» ({c.dimensions[v.dimensionId]?.name})</small>
+              ))}
               <div className="chips">
                 {vs.map((v) => (
                   <button key={v.id} className={`chip ${v.dimensionId === activeDimension ? 'on' : ''}`} onClick={() => onJump(v.id)}

@@ -87,6 +87,7 @@ p { margin: 4px 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { padding: 1px 8px; border-radius: 999px; font-size: 12px; background: #fff; }
 .chip.on { background: #e5e2fb; border-color: var(--accent); }
+.characters .alias { display: block; color: var(--muted); }
 .chips.pick { max-height: 150px; overflow-y: auto; margin-top: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; }
 .chips.pick .chip { padding: 3px 10px; font-size: 13px; }
 .portrait { flex: 0 0 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px dashed var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; font-size: 20px; }

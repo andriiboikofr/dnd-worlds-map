@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { mergeSameNames } from './dedupe'
 import { parseCampaign, serializeCampaign, sha1Hex } from './merge'
 import { type Campaign, type Rec, emptyCampaign } from './types'
 
@@ -54,7 +55,15 @@ export function setDirty(v: boolean) {
 
 export async function loadCampaign() {
   campaign = parseCampaign((await readFile('campaign.json')) as string | undefined)
+  mergeDuplicates() // after every load, sync and import
   emit()
+}
+
+/** One general character per name (dedupe.ts). Returns how many records it changed. */
+export function mergeDuplicates() {
+  const fixes = mergeSameNames(campaign)
+  for (const [table, rec] of fixes) put(table, rec as never)
+  return fixes.length
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined

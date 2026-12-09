@@ -50,3 +50,10 @@ export const live = <T extends Rec>(table: Record<string, T>): T[] =>
 
 export const displayName = (c: Campaign, v: Variant): string =>
   v.name || c.characters[v.characterId]?.name || '?'
+
+/**
+ * A name as search compares it: case, apostrophes, ї/є/ґ and doubled letters don't count,
+ * so «Касандра» finds «Кассандра» and «Кіра» finds «Кїра».
+ */
+export const searchForm = (s: string) =>
+  s.toLowerCase().replace(/['ʼ’`]/g, '').replace(/ї/g, 'і').replace(/є/g, 'е').replace(/ґ/g, 'г').replace(/(.)\1+/g, '$1').trim()

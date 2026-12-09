@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getConfig } from './github'
-import { fileIdFor, newId, put, remove, saveAsset, useAssetUrl, useCampaign } from './store'
+import { fileIdFor, getCampaign, mergeDuplicates, newId, put, remove, saveAsset, useAssetUrl, useCampaign } from './store'
 import { askClipboardImage } from './clipboard'
 import { relKind } from './graph'
 import { type Character, type Profile, type RelType, type Variant, displayName, live } from './types'
@@ -99,8 +99,17 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
 
       <h3>У всіх вимірах</h3>
       <label>
-        Загальне ім'я
-        <input value={ch.name} onChange={(e) => put('characters', { ...ch, name: e.target.value })} />
+        Загальне ім'я <small>(або виберіть наявного_у персонажа_ку зі списку)</small>
+        <input value={ch.name} list="general-names" title="Ім'я, яке вже є в списку, робить цю версію частиною того_тієї персонажа_ки"
+          onChange={(e) => {
+            put('characters', { ...ch, name: e.target.value })
+            // picked from the list (not typed): join that character right away
+            if ((e.nativeEvent as InputEvent).inputType !== 'insertText') joinSameName(e.target.value)
+          }}
+          onBlur={(e) => joinSameName(e.target.value)} />
+        <datalist id="general-names">
+          {live(c.characters).filter((o) => o.id !== ch.id).sort((a, b) => a.name.localeCompare(b.name)).map((o) => <option key={o.id} value={o.name} />)}
+        </datalist>
       </label>
       <ProfileFields p={ch} onChange={(patch) => put('characters', { ...ch, ...patch })} />
 
@@ -144,6 +153,18 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
       </button>
     </aside>
   )
+}
+
+/** A general name that is already taken means the same person: fold the two (dedupe.ts), or say why not. */
+function joinSameName(name: string) {
+  const key = name.trim().toLowerCase()
+  if (!key) return
+  mergeDuplicates()
+  const c = getCampaign()
+  const same = live(c.characters).filter((x) => x.name.trim().toLowerCase() === key)
+  if (same.length > 1) {
+    alert(`«${name.trim()}» уже є, і обидва_і персонажі_ки мають версію в одному й тому ж вимірі, тож їх не об'єднано. Приберіть одну з версій із виміру або виберіть інше ім'я.`)
+  }
 }
 
 /** What the other person is to the one whose profile this is. */
