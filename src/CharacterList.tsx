@@ -23,7 +23,7 @@ export function CharacterList({ activeDimension, onJump }: Props) {
 
   return (
     <aside className="side left">
-      <input type="search" placeholder="Пошук персонажів…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input type="search" placeholder="Пошук персонажів_ок…" value={query} onChange={(e) => setQuery(e.target.value)} />
       {allTags.length > 0 && (
         <select value={tag} onChange={(e) => setTag(e.target.value)} aria-label="Фільтр за тегом">
           <option value="">Усі теги</option>
@@ -37,7 +37,7 @@ export function CharacterList({ activeDimension, onJump }: Props) {
             <li key={ch.id}>
               <button className="link name" disabled={!here} onClick={() => here && onJump(here.id)}>{ch.name}</button>
               {!vs.length && (
-                <button className="link" title="Видалити цього персонажа всюди"
+                <button className="link" title="Видалити цього_цю персонажа_ку всюди"
                   onClick={() => confirm(`Видалити «${ch.name}» повністю?`) && remove('characters', ch.id)}>✕</button>
               )}
               <div className="chips">
@@ -52,7 +52,7 @@ export function CharacterList({ activeDimension, onJump }: Props) {
           )
         })}
       </ul>
-      {!rows.length && <p className="hint">Персонажів ще немає. Натисніть «＋ Персонаж» на дошці або виберіть зображення з іменем і натисніть «Зробити персонажем».</p>}
+      {!rows.length && <p className="hint">Персонажів_ок ще немає. Натисніть «＋ Персонаж_ка» на дошці або виберіть зображення з іменем і натисніть «Зробити персонажем_кою».</p>}
     </aside>
   )
 }

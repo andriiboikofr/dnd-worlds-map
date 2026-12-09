@@ -21,10 +21,10 @@ export type Relationship = Rec & { fromId: string; toId: string; label: string; 
 export type RelType = 'parent' | 'partner' | 'sibling' | 'friend' | 'enemy'
 export const REL_TYPES: Record<RelType, { name: string; symbol: string }> = {
   parent: { name: 'батьки й діти', symbol: '' },
-  partner: { name: 'романтичні партнери', symbol: '♥' },
+  partner: { name: 'романтичні партнери_ки', symbol: '♥' },
   sibling: { name: 'брати й сестри', symbol: '' },
-  friend: { name: 'друзі', symbol: '🤝' },
-  enemy: { name: 'вороги', symbol: '⚔' },
+  friend: { name: 'друзі й подруги', symbol: '🤝' },
+  enemy: { name: 'вороги_ині', symbol: '⚔' },
 }
 
 export type Campaign = {

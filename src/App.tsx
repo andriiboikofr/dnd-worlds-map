@@ -70,7 +70,7 @@ export function App({ invited }: { invited: boolean }) {
     if (list.length === 1) return showElements(api, api.getSceneElements().filter((e) => list[0].ids.includes(e.id)))
     // nowhere else: open the profile from the card itself
     showElements(api, api.getSceneElements().filter((e) => isRoster(e) && variantOf(e) === variantId))
-    setNotice(`«${displayName(getCampaign(), getCampaign().variants[variantId])}» є на дошці лише в розділі персонажів.`)
+    setNotice(`«${displayName(getCampaign(), getCampaign().variants[variantId])}» є на дошці лише в розділі персонажів_ок.`)
   }
 
   /** A 💬 badge was clicked: select its object, which shows the thread in the right panel. */
@@ -162,8 +162,8 @@ export function App({ invited }: { invited: boolean }) {
         {active && (
           <>
             <button disabled={!api} onClick={() => api && showElements(api, rosterElements(api), false)}
-              title="Перейти до розділу дошки з усіма персонажами цього виміру">👥 Персонажі виміру</button>
-            <button onClick={() => setModal('graph')} title="Показати лише персонажів цього виміру та зв'язки між ними">Схема зв'язків</button>
+              title="Перейти до розділу дошки з усіма персонажами_ками цього виміру">👥 Персонажі_ки виміру</button>
+            <button onClick={() => setModal('graph')} title="Показати лише персонажів_ок цього виміру та зв'язки між ними">Схема зв'язків</button>
           </>
         )}
         {isConfigured() ? (
@@ -205,17 +205,17 @@ export function App({ invited }: { invited: boolean }) {
             <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected} onRoster={goTo} onPin={openComments}
               topRight={<>
                 <StickyTool api={api} />
-                <button className="primary" onClick={() => setModal('new')}>＋ Персонаж</button>
+                <button className="primary" onClick={() => setModal('new')}>＋ Персонаж_ка</button>
               </>} />
             <button className="handle left" aria-expanded={!hidden.left} onClick={() => toggle('left')}
-              title={hidden.left ? 'Показати список персонажів' : 'Сховати список персонажів'}
-              aria-label={hidden.left ? 'Показати список персонажів' : 'Сховати список персонажів'}>
+              title={hidden.left ? 'Показати список персонажів_ок' : 'Сховати список персонажів_ок'}
+              aria-label={hidden.left ? 'Показати список персонажів_ок' : 'Сховати список персонажів_ок'}>
               {hidden.left ? '›' : '‹'}
             </button>
             {/* Highlighted while a character is selected but its profile is tucked away. */}
             <button className={`handle right ${hidden.right && variantId ? 'has' : ''}`} aria-expanded={!hidden.right} onClick={() => toggle('right')}
-              title={hidden.right ? 'Показати профіль персонажа' : 'Сховати профіль персонажа'}
-              aria-label={hidden.right ? 'Показати профіль персонажа' : 'Сховати профіль персонажа'}>
+              title={hidden.right ? 'Показати профіль персонажа_ки' : 'Сховати профіль персонажа_ки'}
+              aria-label={hidden.right ? 'Показати профіль персонажа_ки' : 'Сховати профіль персонажа_ки'}>
               {hidden.right ? '‹' : '›'}
             </button>
           </section>
@@ -226,7 +226,7 @@ export function App({ invited }: { invited: boolean }) {
               {selected.length ? (
                 <>
                   <p>Вибрано елементів: {selected.length}.</p>
-                  <button className="primary" onClick={() => setModal('fromSelection')}>Зробити персонажем</button>
+                  <button className="primary" onClick={() => setModal('fromSelection')}>Зробити персонажем_кою</button>
                   <p className="hint">Порада: виберіть зображення разом із текстом імені.</p>
                   {api && (() => {
                     const obj = selectedObject(api, selected)
@@ -234,7 +234,7 @@ export function App({ invited }: { invited: boolean }) {
                   })()}
                 </>
               ) : (
-                <p className="hint">Виберіть персонажа на дошці, щоб побачити його профіль.</p>
+                <p className="hint">Виберіть персонажа_ку на дошці, щоб побачити його_її профіль.</p>
               )}
             </aside>
           )}
@@ -267,7 +267,7 @@ export function App({ invited }: { invited: boolean }) {
       {modal === 'graph' && active && <RelationGraph dimensionId={active.id} onClose={closeModal} onPick={(id) => { closeModal(); jump(id) }} />}
       {places && api && (
         <div className="overlay" onPointerDown={(e) => e.target === e.currentTarget && setPlaces(null)}>
-          <div className="modal" role="dialog" aria-label="Де цей персонаж на дошці">
+          <div className="modal" role="dialog" aria-label="Де цей_ця персонаж_ка на дошці">
             <h2>{displayName(c, c.variants[places.variantId])}: {places.list.length} місця на дошці</h2>
             <p className="hint">Від найпершого до найновішого.</p>
             {places.list.map((p, i) => (

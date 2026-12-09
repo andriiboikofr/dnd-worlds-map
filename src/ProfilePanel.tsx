@@ -77,7 +77,7 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
             {Object.entries(ROLES).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
             <option value="other">інше…</option>
           </select>
-          <select value={rel.toId} onChange={(e) => setRel({ ...rel, toId: e.target.value })} aria-label="Інший персонаж">
+          <select value={rel.toId} onChange={(e) => setRel({ ...rel, toId: e.target.value })} aria-label="Інш_ий_а персонаж_ка">
             <option value="">хто…</option>
             {dims.map((d) => {
               const opts = live(c.variants).filter((o) => o.dimensionId === d.id && o.id !== v.id).sort((x, y) => displayName(c, x).localeCompare(displayName(c, y)))
@@ -129,7 +129,7 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
       <form onSubmit={(e) => {
         e.preventDefault()
         if (!comment.trim()) return
-        put('comments', { id: newId(), targetId: onlyHere ? v.id : ch.id, author: getConfig().user || 'Анонім', text: comment.trim(), created: Date.now() })
+        put('comments', { id: newId(), targetId: onlyHere ? v.id : ch.id, author: getConfig().user || 'Анонім_ка', text: comment.trim(), created: Date.now() })
         setComment('')
       }}>
         <textarea rows={2} placeholder="Додати коментар…" value={comment} onChange={(e) => setComment(e.target.value)} />
@@ -139,7 +139,7 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
         </div>
       </form>
 
-      <button className="danger" onClick={() => confirm(`Прибрати персонажа «${displayName(c, v)}» з виміру «${dim}»? Зображення залишиться на дошці.`) && onUnlink()}>
+      <button className="danger" onClick={() => confirm(`Прибрати персонажа_ку «${displayName(c, v)}» з виміру «${dim}»? Зображення залишиться на дошці.`) && onUnlink()}>
         Прибрати з виміру «{dim}»
       </button>
     </aside>
@@ -148,8 +148,8 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
 
 /** What the other person is to the one whose profile this is. */
 const ROLES: Record<'parent' | 'child' | Exclude<RelType, 'parent'>, string> = {
-  parent: 'батько / мати', child: 'дитина', partner: '♥ партнер(ка)', sibling: 'брат / сестра',
-  friend: '🤝 друг / подруга', enemy: '⚔ ворог',
+  parent: 'батько / мати', child: 'дитина', partner: '♥ партнер_ка', sibling: 'брат / сестра',
+  friend: '🤝 друг / подруга', enemy: '⚔ ворог_иня',
 }
 
 function ProfileFields({ p, onChange }: { p: Character | Variant; onChange: (patch: Partial<Profile>) => void }) {
@@ -176,7 +176,7 @@ function TagsInput({ tags, onChange }: { tags: string[]; onChange: (tags: string
   useEffect(() => setText(tags.join(', ')), [tags.join()])
   const commit = () => onChange([...new Set(text.split(',').map((t) => t.trim()).filter(Boolean))])
   return (
-    <input placeholder="Теги через кому (напр. NPC, мертвий)" value={text} onChange={(e) => setText(e.target.value)}
+    <input placeholder="Теги через кому (напр. NPC, мертв_ий_а)" value={text} onChange={(e) => setText(e.target.value)}
       onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />
   )
 }

@@ -51,18 +51,18 @@ export function CharacterDialog({ dimensionId, dimensionName, initialName = '', 
           e.stopPropagation() // not onto the board behind
           setPortrait(file)
         }}>
-        <h2>{fromSelection ? 'Персонаж із вибраного' : 'Новий персонаж'} у вимірі «{dimensionName}»</h2>
+        <h2>{fromSelection ? 'Персонаж_ка із вибраного' : 'Нов_ий_а персонаж_ка'} у вимірі «{dimensionName}»</h2>
         <label>
           Ім'я в цьому вимірі
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} list="known-characters" placeholder="напр. Елара" />
         </label>
         {chips.length > 0 && (
           <div>
-            <label id="pick-general">Це версія вже відомого персонажа?</label>
-            <small>Виберіть, якщо він уже є в іншому вимірі, навіть під іншим ім'ям.</small>
+            <label id="pick-general">Це версія вже відомого_ї персонажа_ки?</label>
+            <small>Виберіть, якщо він_вона вже є в іншому вимірі, навіть під іншим ім'ям.</small>
             <div className="chips pick" role="listbox" aria-labelledby="pick-general">
               <button type="button" role="option" aria-selected={!match} className={`chip ${match ? '' : 'on'}`}
-                onClick={() => setChosen(undefined)}>＋ Новий персонаж</button>
+                onClick={() => setChosen(undefined)}>＋ Нов_ий_а персонаж_ка</button>
               {chips.map((x) => {
                 const dims = dimsOf(x.id)
                 return (
@@ -93,8 +93,8 @@ export function CharacterDialog({ dimensionId, dimensionName, initialName = '', 
         {name.trim() && (
           <p className="hint">
             {match
-              ? `Додає версію персонажа «${match.name}» у вимірі «${dimensionName}»${match.name.toLowerCase() !== typed ? ` (тут — «${name.trim()}»)` : ''}${elsewhere.length ? `. Уже є у вимірах: ${elsewhere.join(', ')}` : ''}.`
-              : `Створює нового персонажа «${name.trim()}».`}
+              ? `Додає версію персонажа_ки «${match.name}» у вимірі «${dimensionName}»${match.name.toLowerCase() !== typed ? ` (тут — «${name.trim()}»)` : ''}${elsewhere.length ? `. Уже є у вимірах: ${elsewhere.join(', ')}` : ''}.`
+              : `Створює нов_ого_у персонажа_ку «${name.trim()}».`}
           </p>
         )}
         <div className="row end">

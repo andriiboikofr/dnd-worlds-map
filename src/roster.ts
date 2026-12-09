@@ -9,8 +9,9 @@ import { type Variant, displayName, live } from './types'
 // (picture + name), kept in step with the characters by syncRoster. The cards are locked so a
 // click can't drag them away; a click on a card jumps to the character instead (Board.tsx).
 const COLS = 8, PITCH_X = 460, PITCH_Y = 560, SIDE = 380, HEAD = 260
-export const ROSTER_TITLE = 'Персонажі цього виміру'
-const OLD_TITLE = 'Персонажі без портрета на цій дошці' // the first version of this spot, made by the Miro import
+export const ROSTER_TITLE = 'Персонажі_ки цього виміру'
+// earlier titles of this spot (the first one made by the Miro import), renamed when met
+const OLD_TITLES = ['Персонажі без портрета на цій дошці', 'Персонажі цього виміру']
 
 type El = ExcalidrawElement
 const byId = (a: El, b: El) => (a.id < b.id ? -1 : 1)
@@ -71,8 +72,8 @@ async function syncNow(api: API, dimensionId: string) {
   titles.slice(1).forEach((t) => edit(t, { isDeleted: true }))
   let title = titles[0] as ExcalidrawTextElement | undefined
   if (!title && !wanted.size) return
-  if (title && (title.customData?.roster !== 'title' || !title.locked || title.originalText === OLD_TITLE)) {
-    const text = title.originalText === OLD_TITLE ? ROSTER_TITLE : title.originalText
+  if (title && (title.customData?.roster !== 'title' || !title.locked || OLD_TITLES.includes(title.originalText))) {
+    const text = OLD_TITLES.includes(title.originalText) ? ROSTER_TITLE : title.originalText
     const fresh = restoreElements([{ ...title, text, originalText: text }], null, { refreshDimensions: true })[0]
     edit(title, { ...fresh, customData: { ...title.customData, roster: 'title' }, locked: true } as Partial<El>)
   }

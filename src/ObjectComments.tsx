@@ -40,7 +40,7 @@ export function ObjectComments({ elementId }: { elementId: string }) {
       <form onSubmit={(e) => {
         e.preventDefault()
         if (!text.trim()) return
-        put('comments', { id: newId(), targetId: target(elementId), author: getConfig().user || 'Анонім', text: text.trim(), created: Date.now() })
+        put('comments', { id: newId(), targetId: target(elementId), author: getConfig().user || 'Анонім_ка', text: text.trim(), created: Date.now() })
         setText('')
       }}>
         <textarea rows={2} placeholder="Додати коментар…" value={text} onChange={(e) => setText(e.target.value)} />

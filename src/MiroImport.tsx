@@ -129,8 +129,8 @@ export function MiroImport({ api, dimensionId, dimensionName, onClose }: Props) 
         ) : (
           <>
             <p>Імпортовано: {Object.entries(report).map(([k, n]) => `${n} × ${LABELS[k] ?? k}`).join(', ')}.</p>
-            <h3>Імовірних персонажів: {found.length} (зображення з іменем під ним)</h3>
-            <p className="hint">Зніміть позначки з усього, що не є персонажем. Ім'я, яке вже є в іншому вимірі, буде пов'язане з тим персонажем.</p>
+            <h3>Імовірних персонажів_ок: {found.length} (зображення з іменем під ним)</h3>
+            <p className="hint">Зніміть позначки з усього, що не є персонажем_кою. Ім'я, яке вже є в іншому вимірі, буде пов'язане з тим_тією персонажем_кою.</p>
             <ul className="found">
               {found.map((f, i) => (
                 <li key={f.imageId} className="row">
@@ -148,7 +148,7 @@ export function MiroImport({ api, dimensionId, dimensionName, onClose }: Props) 
               for (const f of chosen) linkElements(api, resolveVariant(dimensionId, f.name), f.elementIds)
               onClose()
             }}>
-              Створити персонажів: {chosen.length}
+              Створити персонажів_ок: {chosen.length}
             </button>
           )}
         </div>

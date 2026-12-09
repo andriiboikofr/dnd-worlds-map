@@ -26,16 +26,16 @@ export function RelationGraph({ dimensionId, onPick, onClose }: Props) {
         </div>
         {groups.length > 0 && (
           <p className="legend">
-            <span className="k-parent">┬ батьки й діти</span> <span className="k-partner">♥ партнери</span>{' '}
-            <span className="k-sibling">┌┐ брати й сестри</span> <span className="k-friend">🤝 друзі</span>{' '}
-            <span className="k-enemy">⚔ вороги</span> <span>→ інше</span>
+            <span className="k-parent">┬ батьки й діти</span> <span className="k-partner">♥ партнери_ки</span>{' '}
+            <span className="k-sibling">┌┐ брати й сестри</span> <span className="k-friend">🤝 друзі й подруги</span>{' '}
+            <span className="k-enemy">⚔ вороги_ині</span> <span>→ інше</span>
           </p>
         )}
         <p className="hint">
           {groups.length
-            ? 'Клацніть персонажа, щоб перейти до нього на дошці.'
-            : 'У цьому вимірі ще немає зв\'язків. Додайте їх у профілі персонажа, у розділі «Зв\'язки».'}
-          {alone > 0 && ` Персонажів без зв'язків: ${alone} (їх тут не показано).`}
+            ? 'Клацніть персонажа_ку, щоб перейти до нього_неї на дошці.'
+            : 'У цьому вимірі ще немає зв\'язків. Додайте їх у профілі персонажа_ки, у розділі «Зв\'язки».'}
+          {alone > 0 && ` Персонажів_ок без зв'язків: ${alone} (їх тут не показано).`}
         </p>
         {/* shared by every group below */}
         <svg width="0" height="0" aria-hidden="true">

@@ -20,13 +20,13 @@ export function Settings({ invited, onClose }: { invited: boolean; onClose: () =
         ) : (
           <details open={!isConfigured(cfg)}>
             <summary>Синхронізація з GitHub</summary>
-            <label>Власник репозиторію<input value={cfg.owner} onChange={(e) => set({ owner: e.target.value.trim() })} placeholder="ваш логін на GitHub" /></label>
+            <label>Власник_ця репозиторію<input value={cfg.owner} onChange={(e) => set({ owner: e.target.value.trim() })} placeholder="ваш логін на GitHub" /></label>
             <label>Назва репозиторію<input value={cfg.repo} onChange={(e) => set({ repo: e.target.value.trim() })} placeholder="dnd-campaign" /></label>
             <label>Токен доступу<input type="password" value={cfg.token} onChange={(e) => set({ token: e.target.value.trim() })} placeholder="github_pat_…" /></label>
             {isConfigured(cfg) && (
               <>
                 <button type="button" onClick={async () => { await navigator.clipboard.writeText(inviteLink(cfg)); setCopied(true) }}>
-                  {copied ? 'Скопійовано ✓' : 'Скопіювати посилання-запрошення для друзів'}
+                  {copied ? 'Скопійовано ✓' : 'Скопіювати посилання-запрошення для друзів і подруг'}
                 </button>
                 <p className="hint">Будь-хто з цим посиланням може читати й змінювати кампанію. Надсилайте його лише особисто.</p>
               </>
