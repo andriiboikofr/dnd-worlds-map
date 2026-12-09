@@ -1,11 +1,14 @@
-import { CaptureUpdateAction, Excalidraw, FONT_FAMILY, getSceneVersion, restoreElements } from '@excalidraw/excalidraw'
+import { CaptureUpdateAction, Excalidraw, FONT_FAMILY, getSceneVersion, restoreElements, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types'
 import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types'
-import { type ReactNode, useCallback, useEffect, useRef } from 'react'
-import { type API, applyNames, assetFile, isPulling, jumpTo, pullNames } from './characters'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { type API, applyNames, assetFile, isPulling, isRoster, jumpTo, pullNames, variantOf } from './characters'
 import { parseBoard, serializeBoard } from './merge'
+import { syncRoster } from './roster'
+import { fitStickies } from './stickies'
 import { assetKnown, fileIdFor, getCampaign, onCampaignChange, readFile, saveAsset, writeFile } from './store'
+import { displayName, live } from './types'
 
 let flush = async () => {}
 /** Write the open board to storage now (before Sync, export, or closing the tab). */
@@ -17,18 +20,25 @@ type Props = {
   focus?: string
   onApi: (api: API | null) => void
   onSelect: (elementIds: string[]) => void
+  /** A card in the board's character spot was clicked. */
+  onRoster: (variantId: string) => void
   topRight: ReactNode
 }
 
 /** One dimension's canvas. Mounted fresh (via `key`) for every dimension and after every Sync. */
-export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) {
+export function Board({ dimensionId, focus, onApi, onSelect, onRoster, topRight }: Props) {
   const api = useRef<API | null>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const s = useRef({
-    loaded: false, announced: false, count: 0, saved: -1, sel: '', view: '', timer: 0,
+    loaded: false, announced: false, count: 0, saved: -1, sel: '', view: '', timer: 0, roster: '',
     latest: null as null | { elements: readonly OrderedExcalidrawElement[]; appState: AppState; files: BinaryFiles },
   }).current
   const path = `boards/${dimensionId}.json`
+  const onRosterRef = useRef(onRoster)
+  onRosterRef.current = onRoster
+  // The properties panel (colours, fonts…) can be tucked away to leave the whole canvas for writing or drawing.
+  const [noProps, setNoProps] = useState(() => localStorage.getItem('no-props') === '1')
+  useEffect(() => localStorage.setItem('no-props', noProps ? '1' : ''), [noProps])
 
   const load = useCallback(async () => {
     const raw = restoreElements(parseBoard<OrderedExcalidrawElement>((await readFile(path)) as string | undefined), null)
@@ -76,6 +86,19 @@ export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) 
     await writeFile(path, serializeBoard(elements))
   }, [])
 
+  /** Characters of this dimension as the character spot shows them; it is redone when this changes. */
+  const rosterKey = () => {
+    const c = getCampaign()
+    return live(c.variants).filter((v) => v.dimensionId === dimensionId && c.characters[v.characterId] && !c.characters[v.characterId].deleted)
+      .map((v) => `${v.id}:${displayName(c, v)}:${v.portrait ?? c.characters[v.characterId].portrait ?? ''}`).sort().join()
+  }
+  const refreshRoster = () => {
+    const key = rosterKey()
+    if (!api.current || key === s.roster) return
+    s.roster = key
+    void syncRoster(api.current, dimensionId)
+  }
+
   useEffect(() => {
     flush = save
     const stopListening = onCampaignChange(() => {
@@ -84,8 +107,28 @@ export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) 
       const els = a.getSceneElementsIncludingDeleted()
       const next = applyNames(els, getCampaign())
       if (next !== els) a.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.NEVER })
+      if (s.announced) refreshRoster()
     })
+    // A click (not a drag) on a card in the character spot. The cards are locked, so Excalidraw itself ignores it.
+    let down: { x: number; y: number; variantId: string } | undefined
+    const onDown = (e: PointerEvent) => {
+      const a = api.current
+      down = undefined
+      if (!a || (e.target as Element).tagName !== 'CANVAS' || a.getAppState().activeTool.type !== 'selection') return
+      const p = viewportCoordsToSceneCoords({ clientX: e.clientX, clientY: e.clientY }, a.getAppState())
+      const hit = a.getSceneElements().find((el) => isRoster(el) && variantOf(el) && p.x >= el.x && p.x <= el.x + el.width && p.y >= el.y && p.y <= el.y + el.height)
+      if (hit) down = { x: e.clientX, y: e.clientY, variantId: variantOf(hit)! }
+    }
+    const onUp = (e: PointerEvent) => {
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) onRosterRef.current(down.variantId)
+      down = undefined
+    }
+    const el = wrap.current!
+    el.addEventListener('pointerdown', onDown, true)
+    addEventListener('pointerup', onUp, true)
     return () => {
+      el.removeEventListener('pointerdown', onDown, true)
+      removeEventListener('pointerup', onUp, true)
       stopListening()
       void save()
       flush = async () => {}
@@ -94,24 +137,31 @@ export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) 
   }, [])
 
   return (
-    <div className="board" ref={wrap}>
+    <div className={noProps ? 'board no-props' : 'board'} ref={wrap}>
     <Excalidraw
       initialData={load}
       excalidrawAPI={(a) => { api.current = a; onApi(a) }}
       generateIdForFile={fileIdFor}
       langCode="uk-UA"
-      renderTopRightUI={() => <>{topRight}</>}
+      renderTopRightUI={() => (
+        <>
+          <button className="props-toggle" aria-pressed={noProps} onClick={() => setNoProps(!noProps)}
+            title={noProps ? 'Показати панель властивостей' : 'Сховати панель властивостей'}
+            aria-label={noProps ? 'Показати панель властивостей' : 'Сховати панель властивостей'}>🎨</button>
+          {topRight}
+        </>
+      )}
       UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false } }}
       onChange={(elements, appState, files) => {
         if (!s.loaded) return
         s.latest = { elements, appState, files }
-        // Keep the background dots glued to the scene: same offset and scale as the canvas.
+        // Keep the background grid glued to the scene: same offset and scale as the canvas.
         const zoom = appState.zoom.value
         const view = `${appState.scrollX},${appState.scrollY},${zoom}`
         if (view !== s.view && wrap.current) {
           s.view = view
           let step = 24
-          while (step * zoom < 16) step *= 2 // zoomed far out: thin the dots instead of letting them merge
+          while (step * zoom < 16) step *= 2 // zoomed far out: wider cells instead of a grey blur
           const style = wrap.current.style
           style.setProperty('--dots-size', `${step * zoom}px`)
           style.setProperty('--dots-x', `${appState.scrollX * zoom}px`)
@@ -120,6 +170,11 @@ export function Board({ dimensionId, focus, onApi, onSelect, topRight }: Props) 
         if (!s.announced) {
           s.announced = true
           if (focus) setTimeout(() => api.current && jumpTo(api.current, focus))
+          refreshRoster()
+        }
+        const fitted = fitStickies(elements, appState)
+        if (fitted && api.current) {
+          api.current.updateScene({ elements: api.current.getSceneElementsIncludingDeleted().map((e) => fitted.get(e.id) ?? e), captureUpdate: CaptureUpdateAction.NEVER })
         }
         const ids = Object.keys(appState.selectedElementIds).filter((id) => appState.selectedElementIds[id])
         if (ids.join() !== s.sel) {

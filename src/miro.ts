@@ -29,7 +29,8 @@ export type Link = { arrow: string; start: string; end: string }
 type Box = { x: number; y: number; w: number; h: number; cx: number; cy: number }
 
 const NUNITO = 6 // Excalidraw's FONT_FAMILY.Nunito
-const STICKY: Record<string, string> = {
+/** Miro's sticky note colours (also offered for new stickies, stickies.tsx). */
+export const STICKY: Record<string, string> = {
   gray: '#f5f6f8', light_yellow: '#fff9b1', yellow: '#f5d128', orange: '#ff9d48', light_green: '#d5f692',
   green: '#c9df56', dark_green: '#93d275', cyan: '#67c6c0', light_pink: '#ffcee0', pink: '#ea94bb',
   violet: '#c6a2d2', red: '#f0939d', light_blue: '#a6ccf5', blue: '#6cd8fa', dark_blue: '#9eaaff', black: '#1a1a1a',
@@ -46,7 +47,7 @@ export const plain = (html: unknown): string =>
     .trim()
 
 /** Miro shrinks a sticky's text until it fits; pick the size that roughly fills the note the same way. */
-const stickyFont = (text: string, b: Box) =>
+export const stickyFont = (text: string, b: { w: number; h: number }) =>
   Math.max(4, Math.min(Math.round(b.w / 7), Math.floor(Math.sqrt((b.w * b.h * 0.6) / (0.7 * Math.max(text.length, 1))))))
 
 const isNameLike = (text: string) => !!text && text.length <= 60 && !text.includes('\n')

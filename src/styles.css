@@ -9,15 +9,32 @@ header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; }
 main { flex: 1; min-height: 0; display: flex; gap: 8px; }
 main.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 .canvas { position: relative; flex: 1; min-width: 0; overflow: hidden; isolation: isolate; }
-/* Sidebar handles float on the board's edges, inside the margin Excalidraw leaves free. */
-/* Dots behind the transparent canvas; Board.tsx moves and scales them with the view so panning is easy to follow. */
-.board { height: 100%; --dot: #c3c8d2; }
-.board .excalidraw { background: var(--default-bg-color) radial-gradient(circle, var(--dot) 1.2px, transparent 1.8px) var(--dots-x, 0) var(--dots-y, 0) / var(--dots-size, 24px) var(--dots-size, 24px); }
-.board .excalidraw.theme--dark { --dot: #3f3f46; }
-.handle { position: absolute; top: 50%; z-index: 3; width: 13px; height: 64px; padding: 0; transform: translateY(-50%); line-height: 1; }
-.handle.left { left: 0; border-left: 0; border-radius: 0 8px 8px 0; }
-.handle.right { right: 0; border-right: 0; border-radius: 8px 0 0 8px; }
+/* A square grid behind the transparent canvas, like Miro's; Board.tsx moves and scales it with the view. */
+.board { position: relative; height: 100%; --grid: #e3e6ec; }
+.board .excalidraw {
+  --cell: var(--dots-size, 24px) var(--dots-size, 24px);
+  background: linear-gradient(var(--grid) 1px, transparent 1px) var(--dots-x, 0) var(--dots-y, 0) / var(--cell),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) var(--dots-x, 0) var(--dots-y, 0) / var(--cell), var(--default-bg-color);
+}
+.board .excalidraw.theme--dark { --grid: #2e2e35; }
+/* Round buttons floating on the board: sidebar toggles at the edges, the properties panel toggle at the top right. */
+.handle { position: absolute; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; box-shadow: 0 2px 8px #0000002e; }
+.handle { top: 50%; transform: translateY(-50%); }
+.handle.left { left: 10px; }
+.handle.right { right: 10px; }
 .handle.has { background: var(--accent); border-color: var(--accent); color: #fff; }
+.props-toggle { width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 17px; box-shadow: 0 2px 8px #0000002e; }
+.props-toggle[aria-pressed=true] { background: var(--accent); border-color: var(--accent); }
+.board.no-props .App-menu__left { display: none; }
+.sticky-tool { display: flex; align-items: center; gap: 2px; }
+.sticky-tool > button { display: flex; align-items: center; gap: 6px; }
+.sticky-tool details { position: relative; }
+.sticky-tool summary { list-style: none; cursor: pointer; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.sticky-tool summary::-webkit-details-marker { display: none; }
+.sticky-tool .palette { position: absolute; right: 0; top: calc(100% + 4px); z-index: 10; display: grid; grid-template-columns: repeat(4, 28px); gap: 6px; padding: 8px; background: var(--card); border-radius: 10px; box-shadow: 0 4px 16px #0003; }
+.swatch { display: inline-block; width: 16px; height: 16px; padding: 0; border: 1px solid #0002; border-radius: 3px; }
+.palette .swatch { width: 28px; height: 28px; border-radius: 4px; }
+.palette .swatch[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 button, input, select, textarea { font: inherit; }
 button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
@@ -58,6 +75,8 @@ p { margin: 4px 0; }
 .grow { flex: 1; min-width: 0; }
 .field-label { flex: 0 0 35%; }
 .row > select { flex: 0 0 40%; }
+.rel-form { display: flex; flex-direction: column; gap: 6px; }
+.rel-form .row > select { flex: 1 1 50%; }
 .row > button { white-space: nowrap; }
 
 .characters, .found { list-style: none; margin: 0; padding: 0; }
@@ -69,6 +88,8 @@ p { margin: 4px 0; }
 .chip.on { background: #e5e2fb; border-color: var(--accent); }
 .portrait { flex: 0 0 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px dashed var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; font-size: 20px; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait-pick { display: flex; flex-direction: column; align-items: center; }
+.modal .preview { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
 .comment { padding: 6px 8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 .comment p { white-space: pre-wrap; }
 
@@ -81,6 +102,16 @@ p { margin: 4px 0; }
 .groups svg { flex: none; max-width: 100%; height: auto; font-size: 13px; text-anchor: middle; }
 .edge path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .edge text { fill: var(--accent); font-weight: 600; paint-order: stroke; stroke: var(--card, #fff); stroke-width: 5px; stroke-linejoin: round; }
+.edge .symbol { font-size: 18px; stroke-width: 7px; }
+/* One look per kind of relationship (legend in the scheme's header uses the same classes). */
+.k-parent { --k: #343a40; } .k-partner { --k: #e64980; } .k-sibling { --k: #0c8599; } .k-friend { --k: #2f9e44; } .k-enemy { --k: #c92a2a; }
+.edge:is(.k-parent, .k-partner, .k-sibling, .k-friend, .k-enemy) path { stroke: var(--k); stroke-width: 2.5; }
+.edge.k-partner .symbol { fill: var(--k); }
+.edge.k-friend path { stroke-dasharray: 2 5; stroke-linecap: round; }
+.edge.k-enemy path { stroke-dasharray: 9 6; }
+.edge:is(.k-parent, .k-sibling, .k-friend, .k-enemy) text { fill: var(--k); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 12px; font-weight: 600; }
+.legend span { color: var(--k, var(--muted)); }
 .person { cursor: pointer; }
 .person circle { fill: #e9ecef; stroke: var(--line); stroke-width: 2; }
 .person:is(:hover, :focus-visible) circle { stroke: var(--accent); stroke-width: 4; }
@@ -100,7 +131,7 @@ code { background: var(--bg); padding: 0 3px; border-radius: 3px; }
 
 /* Theme «Кристина»: pink and white, with the horse. */
 [data-theme=kristina] { --line: #f7a8c4; --muted: #a8356a; --accent: #e64980; --bg: #fff0f6; --card: #fff7fa; color: #5c1a3a; }
-[data-theme=kristina] .board { --dot: #f1b3cb; }
+[data-theme=kristina] .board { --grid: #f8d5e3; }
 [data-theme=kristina] .app::before { background-color: #ffd6e7; background-image: url(./horse.png); }
 [data-theme=kristina] :is(label, .hint, small, h3) { color: #8c2257; }
 [data-theme=kristina] .chip.on { background: #ffdeeb; }
@@ -118,7 +149,7 @@ code { background: var(--bg); padding: 0 3px; border-radius: 3px; }
 
 /* Theme «Квіточка»: yellow and black, with the little demon. */
 [data-theme=kvitochka] { --line: #1a1a1a; --muted: #4d4000; --accent: #1a1a1a; --bg: #fff3bf; --card: #fffdf2; color: #1a1a1a; }
-[data-theme=kvitochka] .board { --dot: #d6b100; }
+[data-theme=kvitochka] .board { --grid: #f1df8f; }
 [data-theme=kvitochka] .app::before { background-color: #ffd43b; background-image: url(./luci.png); }
 [data-theme=kvitochka] :is(label, .hint, small, h3) { color: #1a1a1a; }
 [data-theme=kvitochka] :is(button.primary, .tab.on) { background: #1a1a1a; border-color: #1a1a1a; color: #ffd43b; }

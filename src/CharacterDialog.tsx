@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { askClipboardImage, pastedImage } from './clipboard'
 import { useCampaign } from './store'
 import { live } from './types'
 
@@ -16,6 +17,13 @@ export function CharacterDialog({ dimensionName, initialName = '', fromSelection
   const [name, setName] = useState(initialName)
   const [sameAs, setSameAs] = useState('')
   const [portrait, setPortrait] = useState<File>()
+  const [preview, setPreview] = useState<string>()
+  useEffect(() => {
+    if (!portrait) return setPreview(undefined)
+    const url = URL.createObjectURL(portrait)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [portrait])
 
   const characters = live(c.characters)
   const general = (sameAs.trim() || name.trim()).toLowerCase()
@@ -26,7 +34,15 @@ export function CharacterDialog({ dimensionName, initialName = '', fromSelection
 
   return (
     <div className="overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="modal" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSubmit(name, sameAs, portrait) }}>
+      <form className="modal" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSubmit(name, sameAs, portrait) }}
+        onPaste={(e) => {
+          // a copied picture becomes the portrait; text still pastes into the fields as usual
+          const file = !fromSelection && pastedImage(e)
+          if (!file) return
+          e.preventDefault()
+          e.stopPropagation() // not onto the board behind
+          setPortrait(file)
+        }}>
         <h2>{fromSelection ? 'Персонаж із вибраного' : 'Новий персонаж'} у вимірі «{dimensionName}»</h2>
         <label>
           Ім'я в цьому вимірі
@@ -42,7 +58,12 @@ export function CharacterDialog({ dimensionName, initialName = '', fromSelection
         {!fromSelection && (
           <label>
             Портрет <small>(необов'язково)</small>
-            <input type="file" accept="image/*" onChange={(e) => setPortrait(e.target.files?.[0])} />
+            <div className="row">
+              {preview && <img className="preview" src={preview} alt="Портрет" />}
+              <input className="grow" type="file" accept="image/*" onChange={(e) => setPortrait(e.target.files?.[0])} />
+              <button type="button" onClick={async () => setPortrait((await askClipboardImage()) ?? portrait)}>Вставити</button>
+            </div>
+            <small>Або скопіюйте зображення й натисніть тут Ctrl+V (на Mac Cmd+V).</small>
           </label>
         )}
         {name.trim() && (

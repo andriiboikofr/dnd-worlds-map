@@ -12,8 +12,20 @@ export type Character = Rec & Profile & { name: string }
 export type Variant = Rec & Profile & { characterId: string; dimensionId: string; name?: string }
 /** `targetId` is a Character id (about all dimensions) or a Variant id (about one). */
 export type Comment = Rec & { targetId: string; author: string; text: string; created: number }
-/** Between two Variants (one dimension's versions). Old records may hold Character ids. */
-export type Relationship = Rec & { fromId: string; toId: string; label: string }
+/**
+ * Between two Variants (one dimension's versions); old records may hold Character ids.
+ * `type` gives it a fixed look on the scheme; `parent` points from the parent to the child.
+ * Without a type, `label` is the kind itself (one the players made up); with one, an optional note.
+ */
+export type Relationship = Rec & { fromId: string; toId: string; label: string; type?: RelType }
+export type RelType = 'parent' | 'partner' | 'sibling' | 'friend' | 'enemy'
+export const REL_TYPES: Record<RelType, { name: string; symbol: string }> = {
+  parent: { name: 'батьки й діти', symbol: '' },
+  partner: { name: 'романтичні партнери', symbol: '♥' },
+  sibling: { name: 'брати й сестри', symbol: '' },
+  friend: { name: 'друзі', symbol: '🤝' },
+  enemy: { name: 'вороги', symbol: '⚔' },
+}
 
 export type Campaign = {
   dimensions: Record<string, Dimension>

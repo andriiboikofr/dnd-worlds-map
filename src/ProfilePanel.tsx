@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { getConfig } from './github'
 import { fileIdFor, newId, put, remove, saveAsset, useAssetUrl, useCampaign } from './store'
-import { type Character, type Profile, type Variant, displayName, live } from './types'
+import { askClipboardImage } from './clipboard'
+import { relKind } from './graph'
+import { type Character, type Profile, type RelType, type Variant, displayName, live } from './types'
 
 type Props = { variantId: string; onJump: (variantId: string) => void; onUnlink: () => void }
 
@@ -12,7 +14,7 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
   const ch = v && c.characters[v.characterId]
   const [comment, setComment] = useState('')
   const [onlyHere, setOnlyHere] = useState(false)
-  const [rel, setRel] = useState({ label: '', toId: '' })
+  const [rel, setRel] = useState({ role: '', label: '', toId: '' })
   if (!v || v.deleted || !ch) return null
 
   const dim = c.dimensions[v.dimensionId]?.name ?? '?'
@@ -26,6 +28,15 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
     return c.characters[id] && `${c.characters[id].name} (усі виміри)`
   }
   const relations = live(c.relationships).filter((r) => (mine(r.fromId) ? who(r.toId) : mine(r.toId) && who(r.fromId)))
+  /** What the other person is to this one, e.g. «дитина: Рук (Двір)». */
+  const describe = (r: (typeof relations)[number]) => {
+    const k = relKind(r)
+    if (!k.type) return mine(r.fromId) ? `${r.label} → ${who(r.toId)}` : `${who(r.fromId)} → ${r.label}`
+    const role = k.type === 'parent' ? (mine(k.from) ? 'child' : 'parent') : k.type
+    return `${ROLES[role]}: ${who(mine(k.from) ? k.to : k.from)}${r.label ? ` (${r.label})` : ''}`
+  }
+  // Kinds the players made up themselves, offered again so they stay spelled the same.
+  const ownKinds = [...new Set(live(c.relationships).filter((r) => !relKind(r).type).map((r) => r.label))].sort()
   const dims = live(c.dimensions).sort((a, b) => +(b.id === v.dimensionId) - +(a.id === v.dimensionId) || a.created - b.created)
 
   return (
@@ -44,29 +55,46 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
       <h3>Зв'язки у вимірі «{dim}»</h3>
       {relations.map((r) => (
         <div className="row" key={r.id}>
-          <span className="grow">{mine(r.fromId) ? `${r.label} → ${who(r.toId)}` : `${who(r.fromId)} → ${r.label}`}</span>
+          <span className="grow">{describe(r)}</span>
           <button className="link" title="Прибрати" onClick={() => remove('relationships', r.id)}>✕</button>
         </div>
       ))}
-      <form className="row" onSubmit={(e) => {
+      <form className="rel-form" onSubmit={(e) => {
         e.preventDefault()
-        if (!rel.label.trim() || !rel.toId) return
-        put('relationships', { id: newId(), fromId: v.id, toId: rel.toId, label: rel.label.trim() })
-        setRel({ label: '', toId: '' })
+        const label = rel.label.trim()
+        if (!rel.role || !rel.toId || (rel.role === 'other' && !label)) return
+        const id = newId()
+        if (rel.role === 'other') put('relationships', { id, fromId: v.id, toId: rel.toId, label })
+        // stored the way the scheme reads it: parent → child
+        else if (rel.role === 'child') put('relationships', { id, fromId: v.id, toId: rel.toId, label, type: 'parent' })
+        else if (rel.role === 'parent') put('relationships', { id, fromId: rel.toId, toId: v.id, label, type: 'parent' })
+        else put('relationships', { id, fromId: v.id, toId: rel.toId, label, type: rel.role as RelType })
+        setRel({ role: '', label: '', toId: '' })
       }}>
-        <input className="grow" placeholder="напр. брат" value={rel.label} onChange={(e) => setRel({ ...rel, label: e.target.value })} />
-        <select value={rel.toId} onChange={(e) => setRel({ ...rel, toId: e.target.value })} aria-label="Інший персонаж">
-          <option value="">хто…</option>
-          {dims.map((d) => {
-            const opts = live(c.variants).filter((o) => o.dimensionId === d.id && o.id !== v.id).sort((x, y) => displayName(c, x).localeCompare(displayName(c, y)))
-            return opts.length > 0 && (
-              <optgroup key={d.id} label={d.name}>
-                {opts.map((o) => <option key={o.id} value={o.id}>{displayName(c, o)}</option>)}
-              </optgroup>
-            )
-          })}
-        </select>
-        <button>Додати</button>
+        <div className="row">
+          <select value={rel.role} onChange={(e) => setRel({ ...rel, role: e.target.value })} aria-label="Ким доводиться">
+            <option value="">ким доводиться…</option>
+            {Object.entries(ROLES).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+            <option value="other">інше…</option>
+          </select>
+          <select value={rel.toId} onChange={(e) => setRel({ ...rel, toId: e.target.value })} aria-label="Інший персонаж">
+            <option value="">хто…</option>
+            {dims.map((d) => {
+              const opts = live(c.variants).filter((o) => o.dimensionId === d.id && o.id !== v.id).sort((x, y) => displayName(c, x).localeCompare(displayName(c, y)))
+              return opts.length > 0 && (
+                <optgroup key={d.id} label={d.name}>
+                  {opts.map((o) => <option key={o.id} value={o.id}>{displayName(c, o)}</option>)}
+                </optgroup>
+              )
+            })}
+          </select>
+        </div>
+        <div className="row">
+          <input className="grow" list="own-kinds" value={rel.label} onChange={(e) => setRel({ ...rel, label: e.target.value })}
+            placeholder={rel.role === 'other' ? 'який зв\'язок, напр. заступник' : 'уточнення, необов\'язково'} />
+          <datalist id="own-kinds">{ownKinds.map((k) => <option key={k} value={k} />)}</datalist>
+          <button disabled={!rel.role || !rel.toId || (rel.role === 'other' && !rel.label.trim())}>Додати</button>
+        </div>
       </form>
 
       <h3>У всіх вимірах</h3>
@@ -118,6 +146,12 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
   )
 }
 
+/** What the other person is to the one whose profile this is. */
+const ROLES: Record<'parent' | 'child' | Exclude<RelType, 'parent'>, string> = {
+  parent: 'батько / мати', child: 'дитина', partner: '♥ партнер(ка)', sibling: 'брат / сестра',
+  friend: '🤝 друг / подруга', enemy: '⚔ ворог',
+}
+
 function ProfileFields({ p, onChange }: { p: Character | Variant; onChange: (patch: Partial<Profile>) => void }) {
   const setField = (i: number, patch: Partial<Profile['fields'][number]>) =>
     onChange({ fields: p.fields.map((f, j) => (j === i ? { ...f, ...patch } : f)) })
@@ -149,16 +183,21 @@ function TagsInput({ tags, onChange }: { tags: string[]; onChange: (tags: string
 
 function Portrait({ id, onPick }: { id?: string; onPick: (id: string) => void }) {
   const url = useAssetUrl(id)
+  const use = async (file?: Blob) => {
+    if (!file) return
+    const fileId = await fileIdFor(file)
+    await saveAsset(fileId, file)
+    onPick(fileId)
+  }
   return (
-    <label className="portrait" title="Змінити портрет">
-      {url ? <img src={url} alt="Портрет" /> : <span>＋</span>}
-      <input type="file" accept="image/*" hidden onChange={async (e) => {
-        const file = e.target.files?.[0]
-        if (!file) return
-        const fileId = await fileIdFor(file)
-        await saveAsset(fileId, file)
-        onPick(fileId)
-      }} />
-    </label>
+    <div className="portrait-pick">
+      <label className="portrait" title="Змінити портрет: вибрати файл">
+        {url ? <img src={url} alt="Портрет" /> : <span>＋</span>}
+        <input type="file" accept="image/*" hidden onChange={(e) => void use(e.target.files?.[0])} />
+      </label>
+      <button type="button" className="link" title="Вставити скопійоване зображення як портрет" onClick={async () => use(await askClipboardImage())}>
+        Вставити
+      </button>
+    </div>
   )
 }

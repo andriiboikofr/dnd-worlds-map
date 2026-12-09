@@ -12,6 +12,8 @@ import { type Campaign, displayName, live } from './types'
 
 export type API = ExcalidrawImperativeAPI
 export const variantOf = (el: ExcalidrawElement): string | undefined => el.customData?.variantId
+/** Part of the board's character spot (roster.ts). Its first version came from the Miro import as `roster-…` items. */
+export const isRoster = (el: ExcalidrawElement) => !!el.customData?.roster || String(el.customData?.miroId ?? '').startsWith('roster-')
 
 export async function assetFile(id: string, blob?: Blob): Promise<BinaryFileData | undefined> {
   blob ??= await loadAsset(id)
@@ -137,6 +139,25 @@ export function unlinkVariant(api: API, variantId: string) {
   remove('variants', variantId)
 }
 
+/** Put a picture in the middle of the view and select it (for a paste Excalidraw did not take itself). */
+export async function addPicture(api: API, file: Blob) {
+  const s = api.getAppState()
+  const { x, y } = viewportCoordsToSceneCoords({ clientX: s.offsetLeft + s.width / 2, clientY: s.offsetTop + s.height / 2 }, s)
+  const id = await fileIdFor(file)
+  await saveAsset(id, file)
+  api.addFiles([(await assetFile(id, file))!])
+  const bmp = await createImageBitmap(file).catch(() => ({ width: 300, height: 300 }))
+  // its own size, but never more than half the visible height
+  const k = Math.min(1, (s.height / 2 / s.zoom.value) / Math.max(bmp.width, bmp.height))
+  const w = bmp.width * k, h = bmp.height * k
+  const [image] = convertToExcalidrawElements([{ type: 'image', fileId: id as FileId, status: 'saved', x: x - w / 2, y: y - h / 2, width: w, height: h }])
+  api.updateScene({
+    elements: [...api.getSceneElementsIncludingDeleted(), image],
+    appState: { selectedElementIds: { [image.id]: true } },
+    captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+  })
+}
+
 /** Drop a new portrait + name label in the middle of the view; returns the new item ids. */
 export async function createOnCanvas(api: API, name: string, portrait?: File): Promise<string[]> {
   const s = api.getAppState()
@@ -169,9 +190,17 @@ export async function createOnCanvas(api: API, name: string, portrait?: File): P
 
 /** Scroll to a character on the open board and select it (which opens its profile). */
 export function jumpTo(api: API, variantId: string) {
-  const els = api.getSceneElements().filter((e) => variantOf(e) === variantId)
+  const all = api.getSceneElements().filter((e) => variantOf(e) === variantId)
+  // its places on the board itself; the card in the character spot only if there is nothing else
+  const els = all.filter((e) => !isRoster(e))
+  showElements(api, els.length ? els : all)
+}
+
+/** Scroll the view to these items; select them unless `select` is false. */
+export function showElements(api: API, els: readonly ExcalidrawElement[], select = true) {
   if (!els.length) return
   api.scrollToContent(els, { fitToContent: true, maxZoom: 1, animate: true })
+  if (!select) return
   const group = els[0].groupIds.at(-1)
   api.updateScene({
     appState: {

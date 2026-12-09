@@ -5,11 +5,14 @@ import { CharacterList } from './CharacterList'
 import { MiroImport } from './MiroImport'
 import { ProfilePanel } from './ProfilePanel'
 import { RelationGraph } from './RelationGraph'
+import { type Place, placesOf, rosterElements } from './roster'
+import { StickyTool } from './stickies'
 import { Settings } from './Settings'
-import { type API, createOnCanvas, jumpTo, linkElements, resolveVariant, suggestName, unlinkVariant, variantOf } from './characters'
+import { isWritable, pastedImage } from './clipboard'
+import { type API, addPicture, createOnCanvas, isRoster, jumpTo, linkElements, resolveVariant, showElements, suggestName, unlinkVariant, variantOf } from './characters'
 import { getConfig, isConfigured, sync } from './github'
 import { flushCampaign, getCampaign, loadCampaign, newId, put, remove, useCampaign, useDirty } from './store'
-import { live } from './types'
+import { displayName, live } from './types'
 import { exportZip, importZip } from './zip'
 
 type Modal = null | 'new' | 'fromSelection' | 'settings' | 'miro' | 'graph'
@@ -25,6 +28,7 @@ export function App({ invited }: { invited: boolean }) {
   const [selected, setSelected] = useState<string[]>([])
   const [modal, setModal] = useState<Modal>(invited || !getConfig().user ? 'settings' : null)
   const [busy, setBusy] = useState('')
+  const [places, setPlaces] = useState<{ variantId: string; list: Place[] } | null>(null)
   const [notice, setNotice] = useState('')
   const [rev, setRev] = useState(0) // bumped to reload the board from storage
   const focus = useRef<string | undefined>(undefined)
@@ -54,6 +58,17 @@ export function App({ invited }: { invited: boolean }) {
     if (!v) return
     if (v.dimensionId === active?.id && api) jumpTo(api, id)
     else open(v.dimensionId, id)
+  }
+
+  /** A card in the character spot was clicked: go to where the character is on the board. */
+  function fromRoster(variantId: string) {
+    if (!api) return
+    const list = placesOf(api, variantId)
+    if (list.length > 1) return setPlaces({ variantId, list })
+    if (list.length === 1) return showElements(api, api.getSceneElements().filter((e) => list[0].ids.includes(e.id)))
+    // nowhere else: open the profile from the card itself
+    showElements(api, api.getSceneElements().filter((e) => isRoster(e) && variantOf(e) === variantId))
+    setNotice(`«${displayName(getCampaign(), getCampaign().variants[variantId])}» є на дошці лише в розділі персонажів.`)
   }
 
   function addDimension() {
@@ -97,6 +112,26 @@ export function App({ invited }: { invited: boolean }) {
     return () => clearTimeout(t)
   }, [notice])
 
+  // Excalidraw pastes a picture itself only while the board has focus and the pointer is over it.
+  // Anywhere else (after a click on a top-bar button, say) the picture would be lost: put it on the board here.
+  useEffect(() => {
+    let pointer = { x: 0, y: 0 }
+    const move = (e: PointerEvent) => (pointer = { x: e.clientX, y: e.clientY })
+    const paste = (e: ClipboardEvent) => {
+      const file = pastedImage(e)
+      if (!file || !api || modal || places || isWritable(document.activeElement)) return
+      const boardHasIt = document.querySelector('.board .excalidraw')?.contains(document.activeElement)
+        && document.elementFromPoint(pointer.x, pointer.y) instanceof HTMLCanvasElement
+      if (!boardHasIt) void addPicture(api, file)
+    }
+    addEventListener('pointermove', move)
+    document.addEventListener('paste', paste)
+    return () => {
+      removeEventListener('pointermove', move)
+      document.removeEventListener('paste', paste)
+    }
+  }, [api, modal, places])
+
   const closeModal = () => setModal(null)
 
   return (
@@ -112,6 +147,13 @@ export function App({ invited }: { invited: boolean }) {
           <button className="tab" onClick={addDimension} title="Додати вимір">＋</button>
         </nav>
         <span className="notice" role="status">{notice}</span>
+        {active && (
+          <>
+            <button disabled={!api} onClick={() => api && showElements(api, rosterElements(api), false)}
+              title="Перейти до розділу дошки з усіма персонажами цього виміру">👥 Персонажі виміру</button>
+            <button onClick={() => setModal('graph')} title="Показати лише персонажів цього виміру та зв'язки між ними">Схема зв'язків</button>
+          </>
+        )}
         {isConfigured() ? (
           <button className="primary" onClick={runSync} title={dirty ? 'Є зміни, які ще не синхронізовано' : 'Усе синхронізовано'}>
             Синхронізувати{dirty ? ' •' : ''}
@@ -148,9 +190,9 @@ export function App({ invited }: { invited: boolean }) {
         <main>
           {!hidden.left && <CharacterList activeDimension={active.id} onJump={jump} />}
           <section className="canvas">
-            <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected}
+            <Board key={`${active.id}:${rev}`} dimensionId={active.id} focus={focus.current} onApi={setApi} onSelect={setSelected} onRoster={fromRoster}
               topRight={<>
-                <button onClick={() => setModal('graph')} title="Показати лише персонажів цього виміру та зв'язки між ними">Схема зв'язків</button>
+                <StickyTool api={api} />
                 <button className="primary" onClick={() => setModal('new')}>＋ Персонаж</button>
               </>} />
             <button className="handle left" aria-expanded={!hidden.left} onClick={() => toggle('left')}
@@ -207,6 +249,20 @@ export function App({ invited }: { invited: boolean }) {
         <MiroImport api={api} dimensionId={active.id} dimensionName={active.name} onClose={closeModal} />
       )}
       {modal === 'graph' && active && <RelationGraph dimensionId={active.id} onClose={closeModal} onPick={(id) => { closeModal(); jump(id) }} />}
+      {places && api && (
+        <div className="overlay" onPointerDown={(e) => e.target === e.currentTarget && setPlaces(null)}>
+          <div className="modal" role="dialog" aria-label="Де цей персонаж на дошці">
+            <h2>{displayName(c, c.variants[places.variantId])}: {places.list.length} місця на дошці</h2>
+            {places.list.map((p, i) => (
+              <div className="row" key={i}>
+                <span className="grow">{i + 1}. {p.about}</span>
+                <button className="primary" onClick={() => { setPlaces(null); showElements(api, api.getSceneElements().filter((e) => p.ids.includes(e.id))) }}>Перейти</button>
+              </div>
+            ))}
+            <div className="row end"><button onClick={() => setPlaces(null)}>Скасувати</button></div>
+          </div>
+        </div>
+      )}
       {busy && <div className="overlay busy" role="alert">{busy}</div>}
     </div>
   )
