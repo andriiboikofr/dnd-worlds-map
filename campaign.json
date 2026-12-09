@@ -4620,7 +4620,8 @@
    "fromId": "88027b1d-11c1-4a25-a9d7-3d9b4cc48271",
    "toId": "d6ce0250-d284-4249-aa1d-be6ac054d5ec",
    "label": "дочка",
-   "updated": 1796834667084
+   "updated": 1796835426337,
+   "deleted": true
   },
   "b7cca785-934a-4a6c-9136-91f30bcb225d": {
    "id": "b7cca785-934a-4a6c-9136-91f30bcb225d",
