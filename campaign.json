@@ -4487,6 +4487,13 @@
    "label": "сестра",
    "updated": 1796779696879
   },
+  "b085dbe3-83ec-49dd-b98c-5e6e8cc1d12d": {
+   "id": "b085dbe3-83ec-49dd-b98c-5e6e8cc1d12d",
+   "fromId": "88027b1d-11c1-4a25-a9d7-3d9b4cc48271",
+   "toId": "d6ce0250-d284-4249-aa1d-be6ac054d5ec",
+   "label": "дочка",
+   "updated": 1796834667084
+  },
   "b7cca785-934a-4a6c-9136-91f30bcb225d": {
    "id": "b7cca785-934a-4a6c-9136-91f30bcb225d",
    "fromId": "7cb07c22-23a9-4bd6-9d58-6e723c272ad2",
@@ -4509,6 +4516,13 @@
    "label": "сестра",
    "updated": 1796778629180,
    "deleted": true
+  },
+  "cf89e716-572e-46d1-8fc0-6cf714994cb3": {
+   "id": "cf89e716-572e-46d1-8fc0-6cf714994cb3",
+   "fromId": "88027b1d-11c1-4a25-a9d7-3d9b4cc48271",
+   "toId": "580b7286-260b-48fe-b378-7b220f744396",
+   "label": "сестра",
+   "updated": 1796834651214
   },
   "db03866c-d382-44d0-a4f6-1e80eea27f07": {
    "id": "db03866c-d382-44d0-a4f6-1e80eea27f07",
