@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { askClipboardImage, pastedImage } from './clipboard'
+import { askClipboardImage, draggingImage, droppedImage, pastedImage } from './clipboard'
 import { useCampaign } from './store'
 import { live } from './types'
 
@@ -50,6 +50,13 @@ export function CharacterDialog({ dimensionId, dimensionName, initialName = '', 
           e.preventDefault()
           e.stopPropagation() // not onto the board behind
           setPortrait(file)
+        }}
+        onDragOver={(e) => { if (!fromSelection && draggingImage(e.dataTransfer)) e.preventDefault() }}
+        onDrop={async (e) => {
+          if (fromSelection || !draggingImage(e.dataTransfer)) return
+          e.preventDefault()
+          const file = await droppedImage(e.dataTransfer)
+          if (file) setPortrait(file)
         }}>
         <h2>{fromSelection ? 'Персонаж_ка із вибраного' : 'Нов_ий_а персонаж_ка'} у вимірі «{dimensionName}»</h2>
         <label>
@@ -87,7 +94,7 @@ export function CharacterDialog({ dimensionId, dimensionName, initialName = '', 
               <input className="grow" type="file" accept="image/*" onChange={(e) => setPortrait(e.target.files?.[0])} />
               <button type="button" onClick={async () => setPortrait((await askClipboardImage()) ?? portrait)}>Вставити</button>
             </div>
-            <small>Або скопіюйте зображення й натисніть тут Ctrl+V (на Mac Cmd+V).</small>
+            <small>Або скопіюйте зображення й натисніть тут Ctrl+V (на Mac Cmd+V), чи перетягніть його у це вікно.</small>
           </label>
         )}
         {name.trim() && (

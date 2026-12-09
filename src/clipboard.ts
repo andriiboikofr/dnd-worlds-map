@@ -21,3 +21,19 @@ export async function askClipboardImage(): Promise<File | undefined> {
 
 export const isWritable = (el: Element | null) =>
   el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || (el instanceof HTMLElement && el.isContentEditable)
+
+/**
+ * The picture in a drag and drop: a file (from Finder, Explorer or the desktop), or failing that an
+ * image address dragged from another web page, fetched if that site allows it.
+ */
+export async function droppedImage(dt: DataTransfer): Promise<File | undefined> {
+  const file = [...dt.files].find((f) => f.type.startsWith('image/'))
+  if (file) return file
+  const url = dt.getData('text/uri-list').split('\n').find((l) => /^https?:/.test(l.trim()))?.trim()
+  if (!url) return
+  const blob = await fetch(url).then((r) => r.blob()).catch(() => undefined)
+  return blob?.type.startsWith('image/') ? new File([blob], 'перетягнуте зображення', { type: blob.type }) : undefined
+}
+
+/** Is something being dragged that could be a picture? (Its contents can only be read on drop.) */
+export const draggingImage = (dt: DataTransfer | null) => !!dt && (dt.types.includes('Files') || dt.types.includes('text/uri-list'))

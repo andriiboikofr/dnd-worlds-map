@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getConfig } from './github'
 import { fileIdFor, getCampaign, mergeDuplicates, newId, put, remove, saveAsset, useAssetUrl, useCampaign } from './store'
-import { askClipboardImage } from './clipboard'
+import { askClipboardImage, draggingImage, droppedImage, isWritable, pastedImage } from './clipboard'
 import { relKind } from './graph'
 import { type Character, type Profile, type RelType, type Variant, displayName, live } from './types'
 
@@ -15,6 +15,36 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
   const [comment, setComment] = useState('')
   const [onlyHere, setOnlyHere] = useState(false)
   const [rel, setRel] = useState({ role: '', label: '', toId: '' })
+  const panel = useRef<HTMLElement>(null)
+  const [dropping, setDropping] = useState(false)
+
+  /** A pasted or dropped picture becomes this version's portrait. */
+  const setPicture = async (file?: Blob) => {
+    const cur = getCampaign().variants[variantId]
+    if (!file || !cur) return
+    const fileId = await fileIdFor(file)
+    await saveAsset(fileId, file)
+    put('variants', { ...cur, portrait: fileId })
+  }
+  // Ctrl+V / Cmd+V after a click on this panel (outside a text field) sets the portrait. Caught before
+  // the board's own paste handlers see it, or the picture would also land on the board.
+  useEffect(() => {
+    let here = false
+    const down = (e: PointerEvent) => (here = !!panel.current?.contains(e.target as Node))
+    const paste = (e: ClipboardEvent) => {
+      const file = here && !isWritable(document.activeElement) ? pastedImage(e) : undefined
+      if (!file) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      void setPicture(file)
+    }
+    addEventListener('pointerdown', down, true)
+    addEventListener('paste', paste, true)
+    return () => {
+      removeEventListener('pointerdown', down, true)
+      removeEventListener('paste', paste, true)
+    }
+  }, [variantId])
   if (!v || v.deleted || !ch) return null
 
   const dim = c.dimensions[v.dimensionId]?.name ?? '?'
@@ -40,7 +70,17 @@ export function ProfilePanel({ variantId, onJump, onUnlink }: Props) {
   const dims = live(c.dimensions).sort((a, b) => +(b.id === v.dimensionId) - +(a.id === v.dimensionId) || a.created - b.created)
 
   return (
-    <aside className="side right">
+    <aside ref={panel} className={dropping ? 'side right dropping' : 'side right'}
+      onDragOver={(e) => { if (draggingImage(e.dataTransfer)) { e.preventDefault(); setDropping(true) } }}
+      onDragLeave={(e) => { if (!panel.current?.contains(e.relatedTarget as Node)) setDropping(false) }}
+      onDrop={async (e) => {
+        if (!draggingImage(e.dataTransfer)) return
+        e.preventDefault()
+        setDropping(false)
+        const file = await droppedImage(e.dataTransfer)
+        if (file) void setPicture(file)
+        else alert('Не вдалося взяти це зображення. Збережіть його на комп\'ютер або скопіюйте й вставте (Ctrl+V).')
+      }}>
       <div className="row">
         <Portrait id={v.portrait ?? ch.portrait} onPick={(id) => put('variants', { ...v, portrait: id })} />
         <label className="grow">
@@ -216,7 +256,8 @@ function Portrait({ id, onPick }: { id?: string; onPick: (id: string) => void })
         {url ? <img src={url} alt="Портрет" /> : <span>＋</span>}
         <input type="file" accept="image/*" hidden onChange={(e) => void use(e.target.files?.[0])} />
       </label>
-      <button type="button" className="link" title="Вставити скопійоване зображення як портрет" onClick={async () => use(await askClipboardImage())}>
+      <button type="button" className="link" onClick={async () => use(await askClipboardImage())}
+        title="Вставити скопійоване зображення як портрет. Ще можна клацнути на панелі й натиснути Ctrl+V (Cmd+V) або перетягнути зображення на панель">
         Вставити
       </button>
     </div>
