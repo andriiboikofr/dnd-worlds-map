@@ -3498,7 +3498,7 @@
   {
    "id": "QwElnlvDbnTgyaVG-Wzh4",
    "type": "image",
-   "x": 5811.227396836509,
+   "x": 5810.787390782026,
    "y": -4804.601619726475,
    "width": 494.00684798227917,
    "height": 755.7112036122555,
@@ -3515,11 +3515,11 @@
    "index": "b0R",
    "roundness": null,
    "seed": 260393750,
-   "version": 2,
-   "versionNonce": 519320330,
+   "version": 3,
+   "versionNonce": 881095642,
    "isDeleted": false,
-   "boundElements": null,
-   "updated": 1796779696819,
+   "boundElements": [],
+   "updated": 1796835682085,
    "link": null,
    "locked": false,
    "customData": {
@@ -3652,7 +3652,7 @@
   {
    "id": "2G6mJVYzXKBI5OEDSOLia",
    "type": "image",
-   "x": 3959.0990565556394,
+   "x": 3958.6040497443464,
    "y": -5739.765636361934,
    "width": 438,
    "height": 778,
@@ -3669,8 +3669,8 @@
    "index": "b0V",
    "roundness": null,
    "seed": 2087845270,
-   "version": 3,
-   "versionNonce": 1236878218,
+   "version": 4,
+   "versionNonce": 1666471238,
    "isDeleted": false,
    "boundElements": [
     {
@@ -3686,7 +3686,7 @@
      "type": "arrow"
     }
    ],
-   "updated": 1796779696866,
+   "updated": 1796835687293,
    "link": null,
    "locked": false,
    "customData": {
@@ -41944,10 +41944,10 @@
   {
    "id": "IvbTWCaM_R5t55R3sxjhD",
    "type": "arrow",
-   "x": 4397.099056555639,
-   "y": -5350.765636361934,
-   "width": 147.68488378457278,
-   "height": 161.07055075844346,
+   "x": 4400.604049744346,
+   "y": -5253.113068720591,
+   "width": 140.1798905958658,
+   "height": 14.751863846985543,
    "angle": 0,
    "strokeColor": "#333333",
    "backgroundColor": "transparent",
@@ -41961,11 +41961,11 @@
    "index": "bES",
    "roundness": null,
    "seed": 1116697290,
-   "version": 2,
-   "versionNonce": 1751435542,
+   "version": 3,
+   "versionNonce": 2045099142,
    "isDeleted": false,
-   "boundElements": null,
-   "updated": 1796779696820,
+   "boundElements": [],
+   "updated": 1796835687294,
    "link": null,
    "locked": false,
    "customData": {
@@ -41973,12 +41973,12 @@
    },
    "points": [
     [
-     0.5,
-     0.5
+     0,
+     0
     ],
     [
-     147.18488378457278,
-     160.57055075844346
+     140.1798905958658,
+     -14.751863846985543
     ]
    ],
    "lastCommittedPoint": null,
@@ -41999,10 +41999,10 @@
   {
    "id": "R2f6JdiUmdL1GSx9UrDbb",
    "type": "arrow",
-   "x": 4397.099056555639,
-   "y": -5350.765636361934,
-   "width": 341.0272253571129,
-   "height": 253.22866409690414,
+   "x": 4400.604049744346,
+   "y": -5451.401805528629,
+   "width": 333.52223216840594,
+   "height": 79.9172290143124,
    "angle": 0,
    "strokeColor": "#333333",
    "backgroundColor": "transparent",
@@ -42016,11 +42016,11 @@
    "index": "bET",
    "roundness": null,
    "seed": 107837142,
-   "version": 2,
-   "versionNonce": 1408793418,
+   "version": 3,
+   "versionNonce": 1615346630,
    "isDeleted": false,
-   "boundElements": null,
-   "updated": 1796779696820,
+   "boundElements": [],
+   "updated": 1796835687294,
    "link": null,
    "locked": false,
    "customData": {
@@ -42028,12 +42028,12 @@
    },
    "points": [
     [
-     0.5,
-     -0.5
+     0,
+     0
     ],
     [
-     340.5272253571129,
-     -252.72866409690414
+     333.52223216840594,
+     -79.9172290143124
     ]
    ],
    "lastCommittedPoint": null,
@@ -42054,10 +42054,10 @@
   {
    "id": "e814WAv8PMDsL62NEzDCo",
    "type": "arrow",
-   "x": 3959.0990565556394,
-   "y": -5350.765636361934,
-   "width": 322.0882873537098,
-   "height": 141.01929492844283,
+   "x": 3954.6040497443464,
+   "y": -5408.784878403924,
+   "width": 313.5932805424168,
+   "height": 40.90418161971684,
    "angle": 0,
    "strokeColor": "#333333",
    "backgroundColor": "transparent",
@@ -42071,11 +42071,11 @@
    "index": "bEU",
    "roundness": null,
    "seed": 2053802378,
-   "version": 2,
-   "versionNonce": 1649882710,
+   "version": 3,
+   "versionNonce": 748212998,
    "isDeleted": false,
-   "boundElements": null,
-   "updated": 1796779696820,
+   "boundElements": [],
+   "updated": 1796835687294,
    "link": null,
    "locked": false,
    "customData": {
@@ -42083,12 +42083,12 @@
    },
    "points": [
     [
-     -0.5,
-     -0.5
+     0,
+     0
     ],
     [
-     -321.5882873537098,
-     -140.51929492844283
+     -313.5932805424168,
+     -40.90418161971684
     ]
    ],
    "lastCommittedPoint": null,
