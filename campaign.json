@@ -4538,6 +4538,14 @@
    "label": "сестра",
    "updated": 1796779696879
   },
+  "50c8af76-73e2-430a-a444-5e1907907df2": {
+   "id": "50c8af76-73e2-430a-a444-5e1907907df2",
+   "fromId": "a90a0449-758d-47e2-b0a3-6fa05cf48a87",
+   "toId": "520fc111-49ea-41ae-b4ed-fde8f78cfeb9",
+   "label": "",
+   "type": "partner",
+   "updated": 1796869130878
+  },
   "537a6c0f-0e8f-4b71-89ea-33709c0863cb": {
    "id": "537a6c0f-0e8f-4b71-89ea-33709c0863cb",
    "fromId": "88698026-a7b0-4faf-b966-26555124bc06",

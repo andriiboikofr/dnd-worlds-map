@@ -763,11 +763,11 @@
    "index": "a8",
    "roundness": null,
    "seed": 1383824802,
-   "version": 7,
-   "versionNonce": 244310732,
+   "version": 8,
+   "versionNonce": 1858959198,
    "isDeleted": false,
    "boundElements": [],
-   "updated": 1796841183638,
+   "updated": 1796869083758,
    "link": null,
    "locked": true,
    "customData": {
@@ -776,7 +776,7 @@
     "created": 1796840109106
    },
    "status": "saved",
-   "fileId": "34c9b46d1f6b71952a83afeabab8d27ebd0f613e",
+   "fileId": "a0077211ae4589c7f686eb5a4cb2c4a5aebb1146",
    "scale": [
     1,
     1
@@ -1103,14 +1103,14 @@
     "f7c64aa2-2804-4c04-87b3-8339622b5bd6"
    ],
    "frameId": null,
-   "index": "aC",
+   "index": "aCV",
    "roundness": null,
    "seed": 204824062,
-   "version": 6,
-   "versionNonce": 240885402,
+   "version": 7,
+   "versionNonce": 132959746,
    "isDeleted": true,
    "boundElements": [],
-   "updated": 1796841766337,
+   "updated": 1796869083696,
    "link": null,
    "locked": true,
    "customData": {
